@@ -12,13 +12,19 @@
 
     <div class="modal__body stack-md">
       <p class="text-sm text-muted">
-        Ask about quests 1–8, ethical hacking tools (GHDB, httrack, theHarvester, ping, nmap, John, Medusa), or timer scoring.
+        Quest-aware assistant for reconnaissance, scanning, credential auditing, and timer rules.
       </p>
+
+      <div class="btn-group" role="group" aria-label="Quick prompts">
+        <button type="button" class="btn btn--outline btn--sm" data-tronbot-prompt="Explain this quest">Explain this quest</button>
+        <button type="button" class="btn btn--outline btn--sm" data-tronbot-prompt="How does scoring work?">Scoring</button>
+        <button type="button" class="btn btn--outline btn--sm" data-tronbot-prompt="Where is the manual?">Field Manual</button>
+      </div>
 
       <div id="tronbot-feed" class="chat-feed" role="log" aria-live="polite" aria-label="TronBot conversation">
         <div class="chat-msg chat-msg--bot">
           <strong>TronBot: </strong>
-          <span>Ready for briefing. Ask about any quest or cybersecurity concept.</span>
+          <span>Ready for briefing. Ask about your current quest, tools, or scoring.</span>
         </div>
       </div>
 
@@ -41,7 +47,7 @@
 
         <div class="btn-group">
           <button type="submit" class="btn btn--primary">Send</button>
-          <a href="/chatbot.html" target="_blank" rel="noopener noreferrer" class="btn btn--ghost btn--sm">Open full view</a>
+          <a href="/manual" class="btn btn--ghost btn--sm">Open Field Manual</a>
         </div>
       </form>
     </div>

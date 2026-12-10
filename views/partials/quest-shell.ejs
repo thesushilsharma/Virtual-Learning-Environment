@@ -195,7 +195,7 @@
     </div>
   </main>
 
-  <%- include('hint-drawer', { quest }) %>
+  <%- include('hint-drawer', { quest, manualSection: typeof manualSection !== 'undefined' ? manualSection : null }) %>
   <%- include('tronbot-dialog') %>
 
   <script defer src="/js/script.js"></script>

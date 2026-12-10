@@ -47,6 +47,19 @@
         </div>
       </section>
 
+      <% if (typeof manualSection !== 'undefined' && manualSection) { %>
+        <section class="panel panel--compact stack-sm" style="background-color: var(--bg-subtle);" aria-labelledby="hint-manual-heading">
+          <div class="row-between">
+            <div>
+              <p class="eyebrow">Field Manual · <%= manualSection.part %></p>
+              <h2 id="hint-manual-heading" style="font-size: 0.95rem;"><%= manualSection.title %></h2>
+            </div>
+            <a href="/manual#<%= manualSection.id %>" class="btn btn--ghost btn--sm">Full Manual</a>
+          </div>
+          <p class="text-sm text-muted"><%= manualSection.body %></p>
+        </section>
+      <% } %>
+
       <div class="row-between" style="padding-block-start: 0.75rem; border-block-start: 1px solid var(--border);">
         <a href="/dashboard" class="btn btn--outline btn--sm">Back to Dashboard</a>
         <a href="/hints" class="btn btn--ghost btn--sm">All 8 Task Hints</a>

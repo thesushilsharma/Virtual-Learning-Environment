@@ -1,0 +1,105 @@
+<%- include('partials/head', { title: 'Field Manual' }) %>
+<body>
+  <%- include('partials/header', { activePage: 'manual', isAuthed: true, brandHref: '/dashboard' }) %>
+
+  <main id="main-content" tabindex="-1" class="page-main container stack-lg">
+    <div class="grid-2" style="grid-template-columns: minmax(230px, 0.36fr) minmax(0, 1fr);">
+      <aside class="panel panel--compact stack-md" style="position: sticky; top: 80px;" aria-label="Manual navigation">
+        <div class="row-between">
+          <div>
+            <p class="eyebrow">Tron Manual</p>
+            <h1 style="font-size: 1.25rem;">Penetration Testing</h1>
+          </div>
+          <a href="/dashboard" class="btn btn--outline btn--sm">Dashboard</a>
+        </div>
+
+        <search>
+          <form class="field" onsubmit="return false;">
+            <label for="manual-filter" class="field__label">Filter topics</label>
+            <input
+              type="search"
+              id="manual-filter"
+              class="field__control"
+              placeholder="e.g., nmap, dork, john..."
+              autocomplete="off"
+            >
+          </form>
+        </search>
+
+        <nav aria-label="Table of contents">
+          <ol class="stack-sm text-sm">
+            <% sections.forEach((s, idx) => { %>
+              <li>
+                <a href="#<%= s.id %>"><%= String(idx + 1).padStart(2, '0') %> · <%= s.title %></a>
+              </li>
+            <% }); %>
+          </ol>
+        </nav>
+      </aside>
+
+      <div class="stack-lg" id="manual-sections">
+        <div id="manual-empty" class="status-banner status-banner--info" role="status" hidden>
+          <strong aria-hidden="true">[INFO]</strong>
+          <span>No manual sections matched your filter.</span>
+        </div>
+
+        <% sections.forEach((s) => { %>
+          <section
+            id="<%= s.id %>"
+            class="panel stack-sm"
+            aria-labelledby="heading-<%= s.id %>"
+            data-manual-card
+            data-search-text="<%= `${s.part} ${s.title} ${s.summary} ${s.body} ${s.command || ''}`.toLowerCase() %>"
+          >
+            <div class="panel__header" style="margin-block-end: 0.75rem;">
+              <div>
+                <p class="eyebrow"><%= s.part %></p>
+                <h2 id="heading-<%= s.id %>"><%= s.title %></h2>
+                <p class="text-sm text-muted mt-1"><%= s.summary %></p>
+              </div>
+              <% if (s.questNum) { %>
+                <a href="/quest/<%= s.questNum %>" class="btn btn--primary btn--sm"><%= s.questLabel %></a>
+              <% } %>
+            </div>
+
+            <p><%= s.body %></p>
+
+            <% if (s.command) { %>
+              <div class="stack-sm mt-1">
+                <div class="row-between">
+                  <span class="field__hint mono">Example command / query</span>
+                  <button type="button" class="btn btn--outline btn--sm" data-copy-text="<%= s.command %>">Copy</button>
+                </div>
+                <pre class="intel-block" role="region" aria-label="<%= s.title %> example command" tabindex="0"><code><%= s.command %></code></pre>
+              </div>
+            <% } %>
+          </section>
+        <% }); %>
+      </div>
+    </div>
+  </main>
+
+  <%- include('partials/tronbot-dialog') %>
+
+  <script>
+    (() => {
+      const input = document.getElementById('manual-filter');
+      const cards = Array.from(document.querySelectorAll('[data-manual-card]'));
+      const emptyBanner = document.getElementById('manual-empty');
+      if (!input || !cards.length) return;
+
+      input.addEventListener('input', () => {
+        const q = input.value.trim().toLowerCase();
+        let visible = 0;
+        for (const card of cards) {
+          const hay = card.dataset.searchText || '';
+          const match = !q || hay.includes(q);
+          card.hidden = !match;
+          if (match) visible += 1;
+        }
+        if (emptyBanner) emptyBanner.hidden = visible > 0;
+      });
+    })();
+  </script>
+</body>
+</html>

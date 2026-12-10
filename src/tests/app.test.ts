@@ -3,13 +3,16 @@ import http from 'node:http';
 import test from 'node:test';
 import { createApp } from '../app.js';
 import { closePool } from '../db/pool.js';
+import { getManualSection, MANUAL_SECTIONS } from '../data/manual.js';
 import { evaluateQuestSubmission, getQuestByNumber, QUESTS } from '../data/quests.js';
 
 void test('quests catalog defines 8 sequential quests and structured hints', () => {
   assert.equal(QUESTS.length, 8);
+  assert.ok(MANUAL_SECTIONS.length >= 9);
   const q1 = getQuestByNumber(1);
   assert.equal(q1?.expectedAnswer, 'A');
   assert.equal(q1?.choices?.length, 4);
+  assert.ok(q1 && getManualSection(q1.manualSectionId));
   assert.ok(q1 && q1.hint.steps.length >= 2);
   assert.equal(getQuestByNumber(2)?.hasTerminal, true);
   assert.equal(getQuestByNumber(9), undefined);
@@ -56,6 +59,14 @@ void test('Express 5 app protects dashboard, quests, hints, and API routes', asy
     const hintLegacy = await fetch(`${base}/Hints/assets/T2.html`, { redirect: 'manual' });
     assert.equal(hintLegacy.status, 302);
     assert.equal(hintLegacy.headers.get('location'), '/login');
+
+    const manual = await fetch(`${base}/manual`, { redirect: 'manual' });
+    assert.equal(manual.status, 302);
+    assert.equal(manual.headers.get('location'), '/login');
+
+    const legacyBook = await fetch(`${base}/book.html`, { redirect: 'manual' });
+    assert.equal(legacyBook.status, 302);
+    assert.equal(legacyBook.headers.get('location'), '/login');
 
     const api = await fetch(`${base}/api/quests/1/submit`, {
       method: 'POST',

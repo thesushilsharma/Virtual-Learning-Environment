@@ -16,6 +16,7 @@ export interface QuestDefinition {
   phase: string;
   title: string;
   tool: string;
+  manualSectionId: string;
   briefing: string;
   targetSite?: string;
   intelLabel?: string;
@@ -40,6 +41,7 @@ export const QUESTS: readonly QuestDefinition[] = [
     phase: 'Reconnaissance',
     title: 'Search Engines & GHDB Dorking',
     tool: 'GHDB',
+    manualSectionId: 'google-dorks',
     briefing:
       'Audit a training archive for exposed directory listings passively without touching the target host. Review the GHDB operator matrix below and select the query that surfaces open directory indexes containing booking logs.',
     intelLabel: 'Exploit-DB GHDB Category Reference',
@@ -99,6 +101,7 @@ export const QUESTS: readonly QuestDefinition[] = [
     phase: 'Reconnaissance',
     title: 'Mirroring and Downloading',
     tool: 'httrack',
+    manualSectionId: 'httrack',
     briefing:
       'Evaluate your reconnaissance workflow by mirroring and inspecting a target site offline using httrack or an equivalent website copier in the terminal below.',
     objective: 'Run httrack or a site copier via the PTY shell and record your finding',
@@ -128,6 +131,7 @@ export const QUESTS: readonly QuestDefinition[] = [
     phase: 'Reconnaissance',
     title: 'Getting Emails',
     tool: 'theHarvester',
+    manualSectionId: 'harvester',
     briefing:
       'Use theHarvester OSINT tool to enumerate public email addresses associated with the target domain.',
     targetSite: 'www.amazon.ae',
@@ -157,6 +161,7 @@ export const QUESTS: readonly QuestDefinition[] = [
     phase: 'Scanning',
     title: 'Ping Sweep',
     tool: 'ICMP Ping',
+    manualSectionId: 'ping-sweep',
     briefing:
       'Following the recent intrusion, higher authorities assigned backup systems since existing hosts may be compromised. Sweep the candidate IP addresses to verify which host responds.',
     intelLabel: 'Candidate IP Addresses',
@@ -187,6 +192,7 @@ export const QUESTS: readonly QuestDefinition[] = [
     phase: 'Scanning',
     title: 'Port Scanning',
     tool: 'Nmap',
+    manualSectionId: 'port-scanning',
     briefing:
       'Once the live host is confirmed, run a port scan to identify open ports and exposed network services.',
     objective: 'Identify the open port / service on the live target (clue: sun)',
@@ -215,6 +221,7 @@ export const QUESTS: readonly QuestDefinition[] = [
     phase: 'Credential Audit',
     title: 'Password Scanning',
     tool: 'John the Ripper',
+    manualSectionId: 'john',
     briefing:
       'After recovering the target system’s hash file, audit and decrypt the password hash to recover the plaintext credential.',
     intelLabel: 'Captured Password Hash (SHA-512)',
@@ -246,6 +253,7 @@ export const QUESTS: readonly QuestDefinition[] = [
     phase: 'Credential Audit',
     title: 'Medusa',
     tool: 'Medusa',
+    manualSectionId: 'medusa',
     briefing:
       'John helped identify the target account username. With the IP address, username, and uploaded password list, authenticate to the account to extract the Military Tag ID.',
     objective: 'Recover the Military Tag ID using Medusa credential auditing',
@@ -274,6 +282,7 @@ export const QUESTS: readonly QuestDefinition[] = [
     phase: 'Post-Exploitation',
     title: 'Time to Mess with the Hacker',
     tool: 'Medusa · Reset',
+    manualSectionId: 'medusa',
     briefing:
       'Complete the final counter-intrusion step: execute password resetting using Medusa and lock down the compromised account.',
     objective: 'Complete the password reset sequence (Out of the box)',

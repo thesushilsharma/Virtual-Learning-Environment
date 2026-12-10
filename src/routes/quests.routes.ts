@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { z } from 'zod';
+import { getManualSection, MANUAL_SECTIONS } from '../data/manual.js';
 import { evaluateQuestSubmission, getQuestByNumber, QUESTS } from '../data/quests.js';
 import { getUserProgress, upsertQuestCompletion } from '../db/repositories/progressRepo.js';
 import { requireAuth } from '../middleware/auth.js';
@@ -11,6 +12,14 @@ const SubmitQuestSchema = z.object({
 
 export function createQuestsRouter(): Router {
   const router = Router();
+
+  router.get('/manual', requireAuth, (_req, res) => {
+    res.render('manual', { sections: MANUAL_SECTIONS });
+  });
+
+  router.get('/book.html', requireAuth, (_req, res) => {
+    res.redirect('/manual');
+  });
 
   router.get(['/hints', '/Hints', '/Hints/index.html'], requireAuth, (req, res) => {
     const rawTask = Number(req.query.task);
@@ -39,9 +48,11 @@ export function createQuestsRouter(): Router {
     }
 
     const progress = await getUserProgress(req.session.userId!);
+    const manualSection = getManualSection(quest.manualSectionId) ?? null;
     res.render('quest-view', {
       quest,
       progress,
+      manualSection,
       user: req.session.username ?? 'Cadet',
     });
   });

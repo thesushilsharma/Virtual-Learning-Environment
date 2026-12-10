@@ -305,11 +305,24 @@
     });
   }
 
-  // --- 6. TronBot Inline Knowledge Engine ---
+  // --- 6. TronBot Inline Knowledge Engine (Quest-Aware) ---
+  function getActiveQuestNum() {
+    const ws = document.getElementById('quest-workspace');
+    if (!ws) return null;
+    const n = parseInt(ws.dataset.questNum || '', 10);
+    return Number.isNaN(n) ? null : n;
+  }
+
   function getTronBotReply(rawInput) {
     const q = rawInput.trim().toLowerCase();
     if (!q) return 'Enter a question about ethical hacking, quests, timer rules, or navigation.';
     if (q === 'hi' || q === 'hello') return 'Hello, recruit. Ask about any quest objective, tools (GHDB, httrack, theHarvester, ping, nmap, John the Ripper, Medusa), or the mission timer.';
+
+    const activeQuest = getActiveQuestNum();
+    if (activeQuest && (q.includes('this quest') || q.includes('this task') || q.includes('how do i'))) {
+      return getTronBotReply(`task ${activeQuest}`);
+    }
+
     if (q.includes('timer') || q.includes('score') || q.includes('points')) {
       return 'Each quest runs a 3-minute timer. Completing a task on time awards +10 points; completing after expiry awards +5 points.';
     }
@@ -338,7 +351,7 @@
       return 'Penetration testing is an authorized simulated cyberattack used to evaluate system defenses and discover remediable weaknesses.';
     }
     if (q.includes('book') || q.includes('manual') || q.includes('outline')) {
-      return 'Open the Field Manual from the top bar to review reconnaissance, scanning, and password auditing concepts.';
+      return 'Open the Field Manual from the top bar (/manual) to search reconnaissance, scanning, and password auditing chapters.';
     }
     if (q.includes('hint')) {
       return 'Click Open Task Hint Drawer in your quest panel or open Hints from the top bar.';
@@ -356,30 +369,43 @@
     const speakCheck = document.getElementById('tronbot-voice');
     if (!form || !input || !feed) return;
 
-    const appendMsg = (role, text) => {
-      const item = document.createElement('div');
-      item.className = `chat-msg ${role === 'user' ? 'chat-msg--user' : 'chat-msg--bot'}`;
-      const prefix = document.createElement('strong');
-      prefix.textContent = role === 'user' ? 'You: ' : 'TronBot: ';
-      const body = document.createElement('span');
-      body.textContent = text;
-      item.append(prefix, body);
-      feed.appendChild(item);
-      feed.scrollTop = feed.scrollHeight;
-    };
-
-    form.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const text = input.value.trim();
+    const submitQuestion = (rawText) => {
+      const text = rawText.trim();
       if (!text) return;
+      const appendMsg = (role, msg) => {
+        const item = document.createElement('div');
+        item.className = `chat-msg ${role === 'user' ? 'chat-msg--user' : 'chat-msg--bot'}`;
+        const prefix = document.createElement('strong');
+        prefix.textContent = role === 'user' ? 'You: ' : 'TronBot: ';
+        const body = document.createElement('span');
+        body.textContent = msg;
+        item.append(prefix, body);
+        feed.appendChild(item);
+        feed.scrollTop = feed.scrollHeight;
+      };
+
       appendMsg('user', text);
-      input.value = '';
       const reply = getTronBotReply(text);
       appendMsg('bot', reply);
       if (speakCheck?.checked && 'speechSynthesis' in window) {
         window.speechSynthesis.cancel();
         window.speechSynthesis.speak(new SpeechSynthesisUtterance(reply));
       }
+    };
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const text = input.value;
+      input.value = '';
+      submitQuestion(text);
+    });
+
+    document.querySelectorAll('[data-tronbot-prompt]').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        const prompt = chip.getAttribute('data-tronbot-prompt') || '';
+        playTone('click');
+        submitQuestion(prompt);
+      });
     });
   }
 
