@@ -4,6 +4,7 @@
   "description": "Tron Virtual Learning Environment — Express 5 + TypeScript + Neon Postgres + xterm/node-pty",
   "main": "dist/server.js",
   "type": "module",
+  "packageManager": "pnpm@11.5.0",
   "scripts": {
     "dev": "tsx watch src/server.ts",
     "typecheck": "tsc --noEmit",
