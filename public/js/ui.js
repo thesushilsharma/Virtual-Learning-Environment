@@ -236,7 +236,7 @@
     }, true);
   }
 
-  // --- 4. Native <dialog> Modals & Light-Dismiss Fallback ---
+  // --- 4. Native <dialog> Modals, Drawers & Copy Helpers ---
   function initDialogs() {
     document.querySelectorAll('[data-open-dialog]').forEach((trigger) => {
       trigger.addEventListener('click', () => {
@@ -264,6 +264,30 @@
         });
       }
     });
+
+    document.querySelectorAll('dialog[data-auto-open-dialog="true"]').forEach((dialog) => {
+      if (typeof dialog.showModal === 'function' && !dialog.open) {
+        dialog.showModal();
+      }
+    });
+
+    document.querySelectorAll('[data-copy-text]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const text = btn.getAttribute('data-copy-text') || '';
+        if (!text) return;
+        try {
+          await navigator.clipboard.writeText(text);
+          const original = btn.textContent;
+          btn.textContent = 'Copied';
+          playTone('click');
+          setTimeout(() => {
+            btn.textContent = original;
+          }, 1400);
+        } catch (_) {
+          // Clipboard permission unavailable
+        }
+      });
+    });
   }
 
   // --- 5. Password Visibility Toggle ---
@@ -287,10 +311,10 @@
     if (!q) return 'Enter a question about ethical hacking, quests, timer rules, or navigation.';
     if (q === 'hi' || q === 'hello') return 'Hello, recruit. Ask about any quest objective, tools (GHDB, httrack, theHarvester, ping, nmap, John the Ripper, Medusa), or the mission timer.';
     if (q.includes('timer') || q.includes('score') || q.includes('points')) {
-      return 'Each quest runs a 3-minute timer. Completing a task on time awards +10 points; completing after expiry awards +5 points (with a 5-point timeout deduction).';
+      return 'Each quest runs a 3-minute timer. Completing a task on time awards +10 points; completing after expiry awards +5 points.';
     }
-    if (q.includes('task 1') || q.includes('quest 1') || q.includes('dork') || q.includes('bolivia')) {
-      return 'Quest 1 uses Google Dorking (GHDB) on boliviatravelsite.com to locate Mitch Lippmann’s confirmation number.';
+    if (q.includes('task 1') || q.includes('quest 1') || q.includes('dork') || q.includes('ghdb')) {
+      return 'Quest 1 covers passive Google Dorking (GHDB): intitle:"Index of" paired with site:<domain> locates exposed directory listings without actively probing the server.';
     }
     if (q.includes('task 2') || q.includes('quest 2') || q.includes('httrack') || q.includes('mirror')) {
       return 'Quest 2 focuses on site mirroring using httrack inside the interactive terminal workspace.';
@@ -305,7 +329,7 @@
       return 'Quest 5 uses port scanning (e.g. nmap) on the active host to identify open services.';
     }
     if (q.includes('task 6') || q.includes('quest 6') || q.includes('john') || q.includes('hash')) {
-      return 'Quest 6 cracks the captured password hash using John the Ripper to recover the plaintext credential.';
+      return 'Quest 6 cracks the captured SHA-512 password hash using John the Ripper to recover the plaintext credential.';
     }
     if (q.includes('task 7') || q.includes('quest 7') || q.includes('task 8') || q.includes('quest 8') || q.includes('medusa')) {
       return 'Quests 7 and 8 use Medusa for credential testing and post-access password reset analysis.';
@@ -317,7 +341,7 @@
       return 'Open the Field Manual from the top bar to review reconnaissance, scanning, and password auditing concepts.';
     }
     if (q.includes('hint')) {
-      return 'Use the Mission Hints button in your quest panel or visit /Hints/index.html for step-by-step guidance.';
+      return 'Click Open Task Hint Drawer in your quest panel or open Hints from the top bar.';
     }
     if (q.includes('story') || q.includes('plot') || q.includes('trainer') || q.includes('recruiter')) {
       return 'Set on Terra-01, you train under the Recruiter and Trainer to master reconnaissance, network scanning, and credential auditing.';

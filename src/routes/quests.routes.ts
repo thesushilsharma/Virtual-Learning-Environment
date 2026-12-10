@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { z } from 'zod';
-import { evaluateQuestSubmission, getQuestByNumber } from '../data/quests.js';
+import { evaluateQuestSubmission, getQuestByNumber, QUESTS } from '../data/quests.js';
 import { getUserProgress, upsertQuestCompletion } from '../db/repositories/progressRepo.js';
 import { requireAuth } from '../middleware/auth.js';
 
@@ -11,6 +11,18 @@ const SubmitQuestSchema = z.object({
 
 export function createQuestsRouter(): Router {
   const router = Router();
+
+  router.get(['/hints', '/Hints', '/Hints/index.html'], requireAuth, (req, res) => {
+    const rawTask = Number(req.query.task);
+    const selectedTask = Number.isInteger(rawTask) && rawTask >= 1 && rawTask <= 8 ? rawTask : null;
+    res.render('hints', { quests: QUESTS, selectedTask });
+  });
+
+  router.get('/Hints/assets/T:id.html', requireAuth, (req, res) => {
+    const taskNum = Number(req.params.id);
+    const selectedTask = Number.isInteger(taskNum) && taskNum >= 1 && taskNum <= 8 ? taskNum : null;
+    res.render('hints', { quests: QUESTS, selectedTask });
+  });
 
   // Legacy route aliases so Godot Chapter exports (/quest, /quest4, /quest6, etc.) keep working seamlessly
   router.get('/quest', requireAuth, (_req, res) => res.redirect('/quest/1'));

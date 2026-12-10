@@ -1,0 +1,113 @@
+<%- include('partials/head', { title: 'Mission Hints' }) %>
+<body>
+  <%- include('partials/header', { activePage: 'hints', isAuthed: true, brandHref: '/dashboard' }) %>
+
+  <main id="main-content" tabindex="-1" class="page-main container stack-lg">
+    <section class="panel stack-md" aria-labelledby="hints-heading">
+      <div class="panel__header">
+        <div>
+          <p class="eyebrow">Tactical Reference</p>
+          <h1 id="hints-heading" style="font-size: 1.75rem;">Mission Hint Sheets</h1>
+        </div>
+        <div class="btn-group">
+          <a href="/dashboard" class="btn btn--outline btn--sm">Back to Dashboard</a>
+          <span class="badge tabular-nums">08 Tasks</span>
+        </div>
+      </div>
+
+      <p class="lead">
+        Open any task's slide-over hint drawer directly without losing your place, or jump straight into the corresponding quest lab.
+      </p>
+
+      <ol class="mission-list">
+        <% quests.forEach((q) => { %>
+          <li class="mission-row <%= selectedTask === q.num ? 'mission-row--active' : '' %>">
+            <span class="mission-row__index"><%= String(q.num).padStart(2, '0') %></span>
+            <div>
+              <span class="mission-row__title">Task <%= q.num %> · <%= q.title %></span>
+              <span class="mission-row__sub"><%= q.hint.category %></span>
+            </div>
+            <div class="btn-group">
+              <button
+                type="button"
+                class="btn btn--primary btn--sm"
+                data-open-dialog="hint-drawer-<%= q.num %>"
+              >
+                View Hint
+              </button>
+              <a href="/quest/<%= q.num %>" class="btn btn--outline btn--sm">Open Quest</a>
+            </div>
+          </li>
+        <% }); %>
+      </ol>
+    </section>
+  </main>
+
+  <% quests.forEach((q) => { %>
+    <dialog
+      id="hint-drawer-<%= q.num %>"
+      class="modal modal__drawer"
+      aria-labelledby="hint-drawer-title-<%= q.num %>"
+      data-close-on-backdrop
+      <%= '' %><%- selectedTask === q.num ? 'data-auto-open-dialog="true"' : '' %>
+    >
+      <div class="modal__inner">
+        <div class="modal__header">
+          <div>
+            <p class="eyebrow"><%= q.hint.category %></p>
+            <h1 id="hint-drawer-title-<%= q.num %>" style="font-size: 1.25rem;">Task <%= String(q.num).padStart(2, '0') %> · <%= q.title %></h1>
+          </div>
+          <form method="dialog">
+            <button type="submit" class="btn btn--outline btn--sm" aria-label="Close hint drawer">Close</button>
+          </form>
+        </div>
+
+        <div class="modal__body stack-lg">
+          <section class="stack-sm" aria-labelledby="hint-steps-<%= q.num %>">
+            <h2 id="hint-steps-<%= q.num %>" style="font-size: 1rem;">Steps to Complete</h2>
+            <ol class="hint-steps">
+              <% q.hint.steps.forEach((step, idx) => { %>
+                <li class="hint-steps__item">
+                  <span class="hint-steps__num tabular-nums"><%= String(idx + 1).padStart(2, '0') %></span>
+                  <span><%= step %></span>
+                </li>
+              <% }); %>
+            </ol>
+          </section>
+
+          <% if (q.hint.command) { %>
+            <section class="stack-sm" aria-labelledby="hint-cmd-<%= q.num %>">
+              <div class="row-between">
+                <h2 id="hint-cmd-<%= q.num %>" style="font-size: 1rem;">Example Command / Query</h2>
+                <button
+                  type="button"
+                  class="btn btn--outline btn--sm"
+                  data-copy-text="<%= q.hint.command %>"
+                >
+                  Copy
+                </button>
+              </div>
+              <pre class="intel-block" role="region" aria-label="Example command" tabindex="0"><code><%= q.hint.command %></code></pre>
+            </section>
+          <% } %>
+
+          <section class="status-banner status-banner--info" aria-labelledby="hint-note-<%= q.num %>">
+            <strong aria-hidden="true">[NOTE]</strong>
+            <div>
+              <h2 id="hint-note-<%= q.num %>" style="font-size: 0.9rem; margin-block-end: 0.2rem;">Quick Note</h2>
+              <p class="text-sm text-muted"><%= q.hint.quickNote %></p>
+            </div>
+          </section>
+
+          <div class="row-between" style="padding-block-start: 0.75rem; border-block-start: 1px solid var(--border);">
+            <a href="/dashboard" class="btn btn--outline btn--sm">Back to Dashboard</a>
+            <a href="/quest/<%= q.num %>" class="btn btn--primary btn--sm">Open Quest <%= q.num %></a>
+          </div>
+        </div>
+      </div>
+    </dialog>
+  <% }); %>
+
+  <%- include('partials/tronbot-dialog') %>
+</body>
+</html>

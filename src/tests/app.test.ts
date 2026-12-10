@@ -5,29 +5,32 @@ import { createApp } from '../app.js';
 import { closePool } from '../db/pool.js';
 import { evaluateQuestSubmission, getQuestByNumber, QUESTS } from '../data/quests.js';
 
-test('quests catalog defines 8 sequential quests', () => {
+void test('quests catalog defines 8 sequential quests and structured hints', () => {
   assert.equal(QUESTS.length, 8);
-  assert.equal(getQuestByNumber(1)?.expectedAnswer, '#2AW87676CV7348127');
+  const q1 = getQuestByNumber(1);
+  assert.equal(q1?.expectedAnswer, 'A');
+  assert.equal(q1?.choices?.length, 4);
+  assert.ok(q1 && q1.hint.steps.length >= 2);
   assert.equal(getQuestByNumber(2)?.hasTerminal, true);
   assert.equal(getQuestByNumber(9), undefined);
 });
 
-test('evaluateQuestSubmission validates Quest 1 flag and timing window', () => {
+void test('evaluateQuestSubmission validates Quest 1 questionnaire choice and timing window', () => {
   const q1 = getQuestByNumber(1)!;
-  const wrong = evaluateQuestSubmission(q1, 'wrong-flag', true);
+  const wrong = evaluateQuestSubmission(q1, 'B', true);
   assert.equal(wrong.accepted, false);
   assert.equal(wrong.scoreDelta, 0);
 
-  const onTime = evaluateQuestSubmission(q1, '#2AW87676CV7348127', true);
+  const onTime = evaluateQuestSubmission(q1, 'A', true);
   assert.equal(onTime.accepted, true);
   assert.equal(onTime.scoreDelta, 10);
 
-  const late = evaluateQuestSubmission(q1, '#2AW87676CV7348127', false);
+  const late = evaluateQuestSubmission(q1, 'A', false);
   assert.equal(late.accepted, true);
   assert.equal(late.scoreDelta, 5);
 });
 
-test('Express 5 app protects dashboard, quests, and API routes', async () => {
+void test('Express 5 app protects dashboard, quests, hints, and API routes', async () => {
   const { app } = createApp();
   const server = http.createServer(app);
   await new Promise<void>((resolve) => server.listen(0, resolve));
@@ -50,10 +53,14 @@ test('Express 5 app protects dashboard, quests, and API routes', async () => {
     assert.equal(quest.status, 302);
     assert.equal(quest.headers.get('location'), '/login');
 
+    const hintLegacy = await fetch(`${base}/Hints/assets/T2.html`, { redirect: 'manual' });
+    assert.equal(hintLegacy.status, 302);
+    assert.equal(hintLegacy.headers.get('location'), '/login');
+
     const api = await fetch(`${base}/api/quests/1/submit`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ answer: '#2AW87676CV7348127', withinWindow: true }),
+      body: JSON.stringify({ answer: 'A', withinWindow: true }),
     });
     assert.equal(api.status, 401);
   } finally {

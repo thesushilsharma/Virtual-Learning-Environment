@@ -11,7 +11,6 @@
       class="stack-lg"
       data-quest-num="<%= quest.num %>"
       data-next-url="<%= quest.nextUrl %>"
-      data-expected-answer="<%= quest.expectedAnswer || '' %>"
       data-require-exact="<%= quest.requireExact ? 'true' : 'false' %>"
     >
       <!-- Top Telemetry Strip -->
@@ -45,7 +44,7 @@
 
       <div id="timer-alert" class="status-banner status-banner--warning" role="status" hidden>
         <strong>[TIMEOUT]</strong>
-        <span>The 3-minute bonus window elapsed (-5 pts). You can still complete this mission for +5 pts or review the hints below.</span>
+        <span>The 3-minute bonus window elapsed (-5 pts). You can still complete this mission for +5 pts or open the Mission Hints drawer.</span>
       </div>
 
       <div class="grid-2">
@@ -82,8 +81,16 @@
             <div class="ledger__row">
               <span class="ledger__key">Field Hint</span>
               <span class="ledger__val">
-                <a href="<%= quest.hintUrl %>">Open Task <%= quest.num %> Hint Sheet</a>
-                · <a href="/Hints/index.html">All Hints</a>
+                <div class="btn-group">
+                  <button
+                    type="button"
+                    class="btn btn--outline btn--sm"
+                    data-open-dialog="hint-drawer"
+                  >
+                    Open Task <%= quest.num %> Hint Drawer
+                  </button>
+                  <a href="/hints" class="btn btn--ghost btn--sm">All Hints</a>
+                </div>
               </span>
             </div>
           </div>
@@ -118,7 +125,7 @@
               <p class="eyebrow">Mission Console</p>
               <h2 id="findings-heading" style="font-size: 1.35rem;">Submit Findings</h2>
             </div>
-            <span class="badge"><%= quest.requireExact ? 'Verified Flag' : 'Lab Check' %></span>
+            <span class="badge"><%= quest.requireExact ? 'Verified Check' : 'Lab Check' %></span>
           </div>
 
           <% if (quest.hasTerminal) { %>
@@ -132,22 +139,46 @@
           <% } %>
 
           <form id="form1" name="form1" class="form-stack" novalidate>
-            <div class="field">
-              <label for="email_found" class="field__label"><%= quest.inputLabel %></label>
-              <span id="finding-hint" class="field__hint"><%= quest.inputHint %></span>
-              <input
-                type="text"
-                id="email_found"
-                name="email"
-                class="field__control mono"
-                placeholder="<%= quest.inputPlaceholder %>"
-                aria-describedby="finding-hint"
-                autocorrect="off"
-                autocapitalize="none"
-                spellcheck="false"
-                required
-              >
-            </div>
+            <% if (quest.choices && quest.choices.length > 0) { %>
+              <fieldset class="form-fieldset stack-sm">
+                <legend><%= quest.inputLabel %></legend>
+                <p class="field__hint"><%= quest.inputHint %></p>
+                <div class="stack-sm">
+                  <% quest.choices.forEach((choice) => { %>
+                    <label class="choice-card" for="choice-<%= choice.value %>">
+                      <input
+                        type="radio"
+                        id="choice-<%= choice.value %>"
+                        name="email"
+                        value="<%= choice.value %>"
+                        required
+                      >
+                      <span class="choice-card__content">
+                        <span class="choice-card__title mono"><%= choice.value %>. <%= choice.label %></span>
+                        <span class="choice-card__detail text-sm text-muted"><%= choice.detail %></span>
+                      </span>
+                    </label>
+                  <% }); %>
+                </div>
+              </fieldset>
+            <% } else { %>
+              <div class="field">
+                <label for="email_found" class="field__label"><%= quest.inputLabel %></label>
+                <span id="finding-hint" class="field__hint"><%= quest.inputHint %></span>
+                <input
+                  type="text"
+                  id="email_found"
+                  name="email"
+                  class="field__control mono"
+                  placeholder="<%= quest.inputPlaceholder %>"
+                  aria-describedby="finding-hint"
+                  autocorrect="off"
+                  autocapitalize="none"
+                  spellcheck="false"
+                  required
+                >
+              </div>
+            <% } %>
 
             <div id="quest-feedback" class="status-banner" role="status" aria-live="polite" hidden>
               <strong id="quest-feedback-icon" aria-hidden="true"></strong>
@@ -156,7 +187,7 @@
 
             <div class="btn-group">
               <button type="submit" id="btn" class="btn btn--primary">Submit Finding</button>
-              <button type="button" id="redo" class="btn btn--outline">Clear Input</button>
+              <button type="button" id="redo" class="btn btn--outline">Clear Selection</button>
             </div>
           </form>
         </section>
@@ -164,6 +195,7 @@
     </div>
   </main>
 
+  <%- include('hint-drawer', { quest }) %>
   <%- include('tronbot-dialog') %>
 
   <script defer src="/js/script.js"></script>

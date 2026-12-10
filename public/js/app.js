@@ -47,10 +47,29 @@
     timeout: 4000,
   });
 
+  const syncTerminalSize = () => {
+    const width = host.clientWidth;
+    if (!width) return;
+    const cols = Math.max(40, Math.min(160, Math.floor((width - 16) / 8.5)));
+    const rows = 18;
+    if (term.cols !== cols || term.rows !== rows) {
+      term.resize(cols, rows);
+    }
+    if (socket.connected) {
+      socket.emit('terminal.resize', { cols, rows });
+    }
+  };
+
+  if (typeof ResizeObserver !== 'undefined') {
+    const observer = new ResizeObserver(() => syncTerminalSize());
+    observer.observe(host);
+  }
+
   socket.on('connect', () => {
     setStatus('success', 'Authenticated');
     term.writeln('Connected to Tron PTY shell.');
     term.write('\r\n');
+    syncTerminalSize();
   });
 
   socket.on('connect_error', (err) => {

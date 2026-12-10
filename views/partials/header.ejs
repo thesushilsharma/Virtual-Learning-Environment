@@ -12,7 +12,7 @@
       <% if (typeof isAuthed !== 'undefined' && isAuthed) { %>
         <a href="/dashboard" class="nav-link" <%- page === 'dashboard' ? 'aria-current="page"' : '' %>>Dashboard</a>
         <a href="/book.html" class="nav-link">Field Manual</a>
-        <a href="/Hints/index.html" class="nav-link">Hints</a>
+        <a href="/hints" class="nav-link" <%- page === 'hints' ? 'aria-current="page"' : '' %>>Hints</a>
         <button type="button" class="btn btn--outline btn--sm" data-open-dialog="tronbot-dialog">TronBot</button>
         <button type="button" class="btn btn--ghost btn--sm" data-sfx-toggle aria-pressed="false">
           <span data-sfx-label>Audio On</span>

@@ -1,0 +1,56 @@
+<dialog id="hint-drawer" class="modal modal__drawer" aria-labelledby="hint-drawer-title" data-close-on-backdrop>
+  <div class="modal__inner">
+    <div class="modal__header">
+      <div>
+        <p class="eyebrow"><%= quest.hint.category %></p>
+        <h1 id="hint-drawer-title" style="font-size: 1.25rem;">Task <%= String(quest.num).padStart(2, '0') %> · Mission Hints</h1>
+      </div>
+      <form method="dialog">
+        <button type="submit" class="btn btn--outline btn--sm" aria-label="Close hint drawer">Close</button>
+      </form>
+    </div>
+
+    <div class="modal__body stack-lg">
+      <section class="stack-sm" aria-labelledby="hint-steps-heading">
+        <h2 id="hint-steps-heading" style="font-size: 1rem;">Steps to Complete</h2>
+        <ol class="hint-steps">
+          <% quest.hint.steps.forEach((step, idx) => { %>
+            <li class="hint-steps__item">
+              <span class="hint-steps__num tabular-nums"><%= String(idx + 1).padStart(2, '0') %></span>
+              <span><%= step %></span>
+            </li>
+          <% }); %>
+        </ol>
+      </section>
+
+      <% if (quest.hint.command) { %>
+        <section class="stack-sm" aria-labelledby="hint-cmd-heading">
+          <div class="row-between">
+            <h2 id="hint-cmd-heading" style="font-size: 1rem;">Example Command / Query</h2>
+            <button
+              type="button"
+              class="btn btn--outline btn--sm"
+              data-copy-text="<%= quest.hint.command %>"
+            >
+              Copy
+            </button>
+          </div>
+          <pre class="intel-block" role="region" aria-label="Example command" tabindex="0"><code><%= quest.hint.command %></code></pre>
+        </section>
+      <% } %>
+
+      <section class="status-banner status-banner--info" aria-labelledby="hint-note-heading">
+        <strong aria-hidden="true">[NOTE]</strong>
+        <div>
+          <h2 id="hint-note-heading" style="font-size: 0.9rem; margin-block-end: 0.2rem;">Quick Note</h2>
+          <p class="text-sm text-muted"><%= quest.hint.quickNote %></p>
+        </div>
+      </section>
+
+      <div class="row-between" style="padding-block-start: 0.75rem; border-block-start: 1px solid var(--border);">
+        <a href="/dashboard" class="btn btn--outline btn--sm">Back to Dashboard</a>
+        <a href="/hints" class="btn btn--ghost btn--sm">All 8 Task Hints</a>
+      </div>
+    </div>
+  </div>
+</dialog>

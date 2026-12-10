@@ -110,24 +110,43 @@
   function initQuestForm() {
     const workspace = document.getElementById('quest-workspace');
     const form = document.getElementById('form1');
-    const input = document.getElementById('email_found');
+    const textInput = document.getElementById('email_found');
+    const radioInputs = Array.from(form ? form.querySelectorAll('input[type="radio"][name="email"]') : []);
     const submitBtn = document.getElementById('btn');
     const redoBtn = document.getElementById('redo');
     const nextNavBtn = document.getElementById('btn-next-quest');
 
-    if (!workspace || !form || !input) return;
+    if (!workspace || !form || (!textInput && radioInputs.length === 0)) return;
 
     const questNum = parseInt(workspace.dataset.questNum || '1', 10);
     const nextUrl = workspace.dataset.nextUrl || '/dashboard';
     const requireExact = workspace.dataset.requireExact === 'true';
 
+    const getAnswer = () => {
+      if (radioInputs.length > 0) {
+        const checked = radioInputs.find((r) => r.checked);
+        return checked ? checked.value.trim() : '';
+      }
+      return textInput ? textInput.value.trim() : '';
+    };
+
+    const focusPrimaryInput = () => {
+      if (radioInputs.length > 0) radioInputs[0].focus();
+      else if (textInput) textInput.focus();
+    };
+
     const completeMission = async () => {
-      const answer = input.value.trim();
+      const answer = getAnswer();
       if (!answer) {
-        input.setAttribute('aria-invalid', 'true');
-        showFeedback('danger', 'Enter your mission finding before submitting.');
+        if (textInput) textInput.setAttribute('aria-invalid', 'true');
+        showFeedback(
+          'danger',
+          radioInputs.length > 0
+            ? 'Select an answer option before submitting.'
+            : 'Enter your mission finding before submitting.',
+        );
         window.tronUI?.playTone('error');
-        input.focus();
+        focusPrimaryInput();
         return;
       }
 
@@ -143,14 +162,14 @@
 
         const data = await res.json();
         if (!res.ok || !data.accepted) {
-          input.setAttribute('aria-invalid', 'true');
+          if (textInput) textInput.setAttribute('aria-invalid', 'true');
           showFeedback('danger', data.message || 'Submission rejected.');
           window.tronUI?.playTone('error');
-          input.focus();
+          focusPrimaryInput();
           return;
         }
 
-        input.setAttribute('aria-invalid', 'false');
+        if (textInput) textInput.setAttribute('aria-invalid', 'false');
         const scoreEl = document.getElementById('score_here');
         if (scoreEl && typeof data.totalScore === 'number') {
           scoreEl.textContent = String(data.totalScore);
@@ -178,12 +197,13 @@
 
     if (nextNavBtn) {
       nextNavBtn.addEventListener('click', () => {
-        if (requireExact && !input.value.trim()) {
+        const answer = getAnswer();
+        if (requireExact && !answer) {
           showFeedback('warning', 'Submit a valid finding first to unlock the next mission.');
-          input.focus();
+          focusPrimaryInput();
           return;
         }
-        if (input.value.trim()) {
+        if (answer) {
           void completeMission();
         } else {
           window.location.assign(nextUrl);
@@ -193,12 +213,15 @@
 
     if (redoBtn) {
       redoBtn.addEventListener('click', () => {
-        input.value = '';
-        input.setAttribute('aria-invalid', 'false');
+        if (textInput) {
+          textInput.value = '';
+          textInput.setAttribute('aria-invalid', 'false');
+        }
+        radioInputs.forEach((r) => { r.checked = false; });
         const box = document.getElementById('quest-feedback');
         if (box) box.hidden = true;
         window.tronUI?.playTone('click');
-        input.focus();
+        focusPrimaryInput();
       });
     }
   }

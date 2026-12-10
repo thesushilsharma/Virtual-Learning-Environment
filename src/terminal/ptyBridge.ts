@@ -37,7 +37,7 @@ export function attachPtyBridge(httpServer: HttpServer, sessionMiddleware: Reque
       cols: 80,
       rows: 18,
       cwd: process.env.HOME || process.env.USERPROFILE || process.cwd(),
-      env: process.env as Record<string, string>,
+      env: process.env,
     });
 
     ptyProcess.onData((data) => {

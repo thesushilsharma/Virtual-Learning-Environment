@@ -802,11 +802,124 @@
     margin-block: 0;
     height: 100dvh;
     max-block-size: 100dvh;
-    width: min(440px, 100vw);
+    width: min(460px, 100vw);
     border-radius: 0;
     border-inline-start: 1px solid var(--border-strong);
     border-block: none;
     border-inline-end: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    dialog.modal {
+      transition:
+        opacity var(--duration-fast) var(--ease-out),
+        transform var(--duration-base) var(--ease-drawer),
+        overlay var(--duration-base) allow-discrete,
+        display var(--duration-base) allow-discrete;
+      opacity: 0;
+      transform: translateY(8px) scale(0.98);
+    }
+
+    dialog.modal[open] {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    @starting-style {
+      dialog.modal[open] {
+        opacity: 0;
+        transform: translateY(8px) scale(0.98);
+      }
+    }
+
+    dialog.modal__drawer {
+      transform: translateX(100%);
+    }
+
+    dialog.modal__drawer[open] {
+      transform: translateX(0);
+    }
+
+    @starting-style {
+      dialog.modal__drawer[open] {
+        opacity: 0;
+        transform: translateX(100%);
+      }
+    }
+  }
+
+  /* Questionnaire Radio Cards */
+  .choice-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 0.85rem 1rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-control);
+    background-color: var(--bg-subtle);
+    cursor: pointer;
+    transition:
+      border-color var(--duration-fast) var(--ease-out),
+      background-color var(--duration-fast) var(--ease-out);
+  }
+
+  .choice-card:hover {
+    border-color: var(--border-strong);
+    background-color: var(--bg-hover);
+  }
+
+  .choice-card:has(input:checked) {
+    border-color: var(--primary);
+    background-color: var(--primary-surface);
+  }
+
+  .choice-card input[type="radio"] {
+    margin-block-start: 0.2rem;
+    width: 18px;
+    height: 18px;
+    accent-color: var(--primary);
+    flex-shrink: 0;
+    cursor: pointer;
+  }
+
+  .choice-card__content {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    min-width: 0;
+  }
+
+  .choice-card__title {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--foreground);
+    word-break: break-word;
+  }
+
+  /* Hint Drawer Steps */
+  .hint-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .hint-steps__item {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.75rem;
+    align-items: baseline;
+    padding: 0.75rem 0.9rem;
+    background-color: var(--bg-subtle);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    font-size: 0.925rem;
+  }
+
+  .hint-steps__num {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--primary);
   }
 
   .modal__inner {

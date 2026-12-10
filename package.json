@@ -7,6 +7,7 @@
   "packageManager": "pnpm@11.5.0",
   "scripts": {
     "dev": "tsx watch src/server.ts",
+    "lint": "eslint src",
     "typecheck": "tsc --noEmit",
     "build": "tsc",
     "start": "node dist/server.js",
@@ -29,6 +30,7 @@
     "zod": "^3.24.2"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "@types/bcrypt": "^5.0.2",
     "@types/connect-pg-simple": "^7.0.3",
     "@types/ejs": "^3.1.5",
@@ -36,7 +38,9 @@
     "@types/express-session": "^1.18.1",
     "@types/node": "^22.10.2",
     "@types/pg": "^8.11.6",
+    "eslint": "^10.16.0",
     "tsx": "^4.19.2",
-    "typescript": "^5.7.3"
+    "typescript": "^5.7.3",
+    "typescript-eslint": "^8.75.0"
   }
 }
