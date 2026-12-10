@@ -1,29 +1,41 @@
 {
-    "name": "register",
-    "version": "1.0.0",
-    "description": "restricting access to the system for non-admins.",
-    "main": "server.js",
-    "scripts": {
-      "test": "echo \"Error: no test specified\" && exit 1",
-      "start": "nodemon server.js"
-    },
-    "author": "",
-    "license": "ISC",
-    "dependencies": {
-      "bcrypt": "^5.1.0",
-      "body-parser": "^1.20.1",
-      "ejs": "^3.1.8",
-      "express": "^4.18.2",
-      "express-mysql-session": "^2.1.8",
-      "express-session": "^1.17.3",
-      "mysql2": "^2.3.3",
-      "node-pty": "^0.10.1",
-      "socket.io": "^4.5.2",
-      "xterm": "^5.0.0"
-    },
-    "devDependencies": {
-      "dotenv": "^16.0.3",
-      "nodemon": "^2.0.20"
-    }
+  "name": "tron-vle",
+  "version": "2.0.0",
+  "description": "Tron Virtual Learning Environment — Express 5 + TypeScript + Neon Postgres + xterm/node-pty",
+  "main": "dist/server.js",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc",
+    "start": "node dist/server.js",
+    "test": "node --test dist/tests/*.test.js"
+  },
+  "license": "ISC",
+  "dependencies": {
+    "@neon/config": "^1.14.19",
+    "@neon/env": "^2.1.22",
+    "bcrypt": "^5.1.1",
+    "connect-pg-simple": "^10.0.0",
+    "dotenv": "^16.4.7",
+    "ejs": "^3.1.10",
+    "express": "^5.1.0",
+    "express-session": "^1.18.1",
+    "jose": "^6.3.1",
+    "node-pty": "^1.0.0",
+    "pg": "^8.13.3",
+    "socket.io": "^4.8.1",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@types/bcrypt": "^5.0.2",
+    "@types/connect-pg-simple": "^7.0.3",
+    "@types/ejs": "^3.1.5",
+    "@types/express": "^5.0.1",
+    "@types/express-session": "^1.18.1",
+    "@types/node": "^22.10.2",
+    "@types/pg": "^8.11.6",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.3"
   }
-  
+}

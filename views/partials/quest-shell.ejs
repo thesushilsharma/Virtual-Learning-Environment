@@ -23,7 +23,7 @@
         <span class="telemetry-divider" aria-hidden="true"></span>
         <div class="telemetry-item">
           <span>Score</span>
-          <span class="telemetry-item__value tabular-nums" id="score_here">0</span>
+          <span class="telemetry-item__value tabular-nums" id="score_here"><%= typeof progress !== 'undefined' ? progress.totalScore : 0 %></span>
         </div>
         <span class="telemetry-divider" aria-hidden="true"></span>
         <div class="timer-widget">
@@ -125,7 +125,7 @@
             <div class="terminal-shell">
               <div class="terminal-shell__bar">
                 <span>Interactive PTY Shell</span>
-                <span id="terminal-status" class="badge badge--warning">Connecting (:4024)</span>
+                <span id="terminal-status" class="badge badge--warning">Connecting...</span>
               </div>
               <div id="terminal" class="terminal-shell__viewport"></div>
             </div>

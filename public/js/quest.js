@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Tron VLE — Unified Quest Workspace Controller
+   Tron VLE — Unified Quest Workspace Controller (Express 5 API + Speech)
    ========================================================================== */
 
 (() => {
@@ -17,15 +17,6 @@
     }
     text.textContent = message;
     box.hidden = false;
-  }
-
-  function initScoreSync() {
-    const scoreEl = document.getElementById('score_here');
-    const currentScore = parseInt(localStorage.getItem('current_scores') || '0', 10) || 0;
-    if (!localStorage.getItem('current_scores')) {
-      localStorage.setItem('current_scores', '0');
-    }
-    if (scoreEl) scoreEl.textContent = String(currentScore);
   }
 
   function initVoiceBriefing() {
@@ -120,6 +111,7 @@
     const workspace = document.getElementById('quest-workspace');
     const form = document.getElementById('form1');
     const input = document.getElementById('email_found');
+    const submitBtn = document.getElementById('btn');
     const redoBtn = document.getElementById('redo');
     const nextNavBtn = document.getElementById('btn-next-quest');
 
@@ -127,14 +119,11 @@
 
     const questNum = parseInt(workspace.dataset.questNum || '1', 10);
     const nextUrl = workspace.dataset.nextUrl || '/dashboard';
-    const expectedAnswer = (workspace.dataset.expectedAnswer || '').trim();
     const requireExact = workspace.dataset.requireExact === 'true';
 
-    localStorage.setItem('current_task_num', String(questNum));
-
-    const completeMission = () => {
-      const val = input.value.trim();
-      if (!val) {
+    const completeMission = async () => {
+      const answer = input.value.trim();
+      if (!answer) {
         input.setAttribute('aria-invalid', 'true');
         showFeedback('danger', 'Enter your mission finding before submitting.');
         window.tronUI?.playTone('error');
@@ -142,39 +131,49 @@
         return;
       }
 
-      if (requireExact && expectedAnswer && val !== expectedAnswer) {
-        input.setAttribute('aria-invalid', 'true');
-        showFeedback('danger', 'That confirmation token does not match the target intel. Check your dork query and retry.');
-        window.tronUI?.playTone('error');
-        input.focus();
-        return;
-      }
-
-      input.setAttribute('aria-invalid', 'false');
-      const currentScore = parseInt(localStorage.getItem('current_scores') || '0', 10) || 0;
       const expired = typeof window.isTimerExpired === 'function' ? window.isTimerExpired() : false;
-      const inc = expired ? 5 : 10;
-      const updatedScore = currentScore + inc;
+      if (submitBtn) submitBtn.disabled = true;
 
-      localStorage.setItem('current_scores', String(updatedScore));
-      localStorage.setItem('last_scores', String(updatedScore));
-      localStorage.setItem('last_task_num', String(Math.min(8, questNum + 1)));
+      try {
+        const res = await fetch(`/api/quests/${questNum}/submit`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ answer, withinWindow: !expired }),
+        });
 
-      const scoreEl = document.getElementById('score_here');
-      if (scoreEl) scoreEl.textContent = String(updatedScore);
+        const data = await res.json();
+        if (!res.ok || !data.accepted) {
+          input.setAttribute('aria-invalid', 'true');
+          showFeedback('danger', data.message || 'Submission rejected.');
+          window.tronUI?.playTone('error');
+          input.focus();
+          return;
+        }
 
-      if (typeof window.pauseTimer === 'function') window.pauseTimer();
-      window.tronUI?.playTone('success');
-      showFeedback('success', `Accepted (+${inc} pts). Advancing to next mission stage...`);
+        input.setAttribute('aria-invalid', 'false');
+        const scoreEl = document.getElementById('score_here');
+        if (scoreEl && typeof data.totalScore === 'number') {
+          scoreEl.textContent = String(data.totalScore);
+        }
 
-      setTimeout(() => {
-        window.location.assign(nextUrl);
-      }, 650);
+        if (typeof window.pauseTimer === 'function') window.pauseTimer();
+        window.tronUI?.playTone('success');
+        showFeedback('success', data.message || 'Accepted. Advancing...');
+
+        setTimeout(() => {
+          window.location.assign(data.nextUrl || nextUrl);
+        }, 650);
+      } catch (_) {
+        showFeedback('danger', 'Network error submitting finding. Check server connection.');
+        window.tronUI?.playTone('error');
+      } finally {
+        if (submitBtn) submitBtn.disabled = false;
+      }
     };
 
     form.addEventListener('submit', (e) => {
       e.preventDefault();
-      completeMission();
+      void completeMission();
     });
 
     if (nextNavBtn) {
@@ -185,7 +184,7 @@
           return;
         }
         if (input.value.trim()) {
-          completeMission();
+          void completeMission();
         } else {
           window.location.assign(nextUrl);
         }
@@ -205,7 +204,6 @@
   }
 
   document.addEventListener('DOMContentLoaded', () => {
-    initScoreSync();
     initVoiceBriefing();
     initQuestForm();
   });

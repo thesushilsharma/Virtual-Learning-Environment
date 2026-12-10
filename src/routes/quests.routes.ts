@@ -1,0 +1,80 @@
+import { Router } from 'express';
+import { z } from 'zod';
+import { evaluateQuestSubmission, getQuestByNumber } from '../data/quests.js';
+import { getUserProgress, upsertQuestCompletion } from '../db/repositories/progressRepo.js';
+import { requireAuth } from '../middleware/auth.js';
+
+const SubmitQuestSchema = z.object({
+  answer: z.string().max(255),
+  withinWindow: z.boolean().default(true),
+});
+
+export function createQuestsRouter(): Router {
+  const router = Router();
+
+  // Legacy route aliases so Godot Chapter exports (/quest, /quest4, /quest6, etc.) keep working seamlessly
+  router.get('/quest', requireAuth, (_req, res) => res.redirect('/quest/1'));
+  for (let i = 2; i <= 8; i += 1) {
+    router.get(`/quest${i}`, requireAuth, (_req, res) => res.redirect(`/quest/${i}`));
+  }
+
+  router.get('/quest/:id', requireAuth, async (req, res) => {
+    const questNum = Number(req.params.id);
+    const quest = Number.isInteger(questNum) ? getQuestByNumber(questNum) : undefined;
+    if (!quest) {
+      res.status(404).redirect('/dashboard');
+      return;
+    }
+
+    const progress = await getUserProgress(req.session.userId!);
+    res.render('quest-view', {
+      quest,
+      progress,
+      user: req.session.username ?? 'Cadet',
+    });
+  });
+
+  router.post('/api/quests/:id/submit', requireAuth, async (req, res) => {
+    const questNum = Number(req.params.id);
+    const quest = Number.isInteger(questNum) ? getQuestByNumber(questNum) : undefined;
+    if (!quest) {
+      res.status(404).json({ accepted: false, message: 'Quest not found.' });
+      return;
+    }
+
+    const parsed = SubmitQuestSchema.safeParse(req.body ?? {});
+    if (!parsed.success) {
+      res.status(400).json({ accepted: false, message: 'Invalid submission payload.' });
+      return;
+    }
+
+    const evaluation = evaluateQuestSubmission(quest, parsed.data.answer, parsed.data.withinWindow);
+    if (!evaluation.accepted) {
+      res.status(400).json({
+        accepted: false,
+        scoreDelta: 0,
+        message: evaluation.message,
+      });
+      return;
+    }
+
+    const summary = await upsertQuestCompletion({
+      userId: req.session.userId!,
+      questNum: quest.num,
+      score: evaluation.scoreDelta,
+      withinWindow: parsed.data.withinWindow,
+      submittedAnswer: parsed.data.answer.trim(),
+    });
+
+    res.json({
+      accepted: true,
+      scoreDelta: evaluation.scoreDelta,
+      totalScore: summary.totalScore,
+      currentQuest: summary.currentQuest,
+      nextUrl: quest.nextUrl,
+      message: evaluation.message,
+    });
+  });
+
+  return router;
+}

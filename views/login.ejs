@@ -13,6 +13,13 @@
       </div>
 
       <form action="/login" method="POST" class="form-stack">
+        <% if (typeof error !== 'undefined' && error) { %>
+          <div class="status-banner status-banner--danger" role="alert">
+            <strong aria-hidden="true">[ERR]</strong>
+            <span><%= error %></span>
+          </div>
+        <% } %>
+
         <div class="field">
           <label for="user" class="field__label">Username</label>
           <span id="user-hint" class="field__hint">Format: University code + Student ID (e.g., UOWD123456)</span>
@@ -20,6 +27,7 @@
             type="text"
             id="user"
             name="user"
+            value="<%= typeof username !== 'undefined' ? username : '' %>"
             class="field__control"
             autocomplete="username"
             autocorrect="off"

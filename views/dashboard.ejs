@@ -2,6 +2,14 @@
 <body>
   <%- include('partials/header', { activePage: 'dashboard', isAuthed: true, brandHref: '/dashboard' }) %>
 
+  <%
+    const safeProgress = typeof progress !== 'undefined' && progress
+      ? progress
+      : { totalScore: 0, currentQuest: 1, completedQuests: [], byQuest: {} };
+    const displayLevel = Math.min(safeProgress.currentQuest || 1, 8);
+    const allCompleted = (safeProgress.currentQuest || 1) > 8;
+  %>
+
   <main id="main-content" tabindex="-1" class="page-main container stack-lg">
     <!-- Telemetry Header Strip -->
     <div class="telemetry-strip" aria-label="Cadet telemetry">
@@ -24,14 +32,14 @@
 
       <div class="telemetry-item">
         <span>Current Level</span>
-        <span class="telemetry-item__value tabular-nums" id="here">1</span>
+        <span class="telemetry-item__value tabular-nums" id="here"><%= displayLevel %></span>
       </div>
 
       <span class="telemetry-divider" aria-hidden="true"></span>
 
       <div class="telemetry-item">
         <span>Total Score</span>
-        <span class="telemetry-item__value tabular-nums" id="scorehere">0</span>
+        <span class="telemetry-item__value tabular-nums" id="scorehere"><%= safeProgress.totalScore %></span>
       </div>
 
       <div style="margin-inline-start: auto;" class="btn-group">
@@ -51,20 +59,22 @@
             <p class="eyebrow">Command Deck</p>
             <h1 id="dashboard-heading" style="font-size: clamp(1.5rem, 2.5vw, 2rem);">Mission Control</h1>
           </div>
-          <span id="status-badge" class="badge badge--primary">Ready</span>
+          <span id="status-badge" class="badge <%= allCompleted ? 'badge--success' : 'badge--primary' %>">
+            <%= allCompleted ? 'Completed' : 'Ready' %>
+          </span>
         </div>
 
         <p class="lead">
           Resume your active cyber-operations track or reset progress to replay from Chapter 1.
         </p>
 
-        <div id="dashboard-alert" class="status-banner status-banner--success" role="status" hidden>
+        <div id="dashboard-alert" class="status-banner status-banner--success" role="status" <%- allCompleted ? '' : 'hidden' %>>
           <strong>[COMPLETE]</strong>
           <span>All 8 missions are complete. Click Start from Beginning to run a fresh scored playthrough.</span>
         </div>
 
         <div class="btn-group">
-          <button type="button" id="btn-resume-mission" class="btn btn--primary">Resume Mission</button>
+          <button type="button" id="btn-resume-mission" class="btn btn--primary" data-current-quest="<%= safeProgress.currentQuest %>">Resume Mission</button>
           <button type="button" id="btn-start-beginning" class="btn btn--outline">Start from Beginning</button>
         </div>
 
@@ -99,74 +109,30 @@
             <p class="eyebrow">Curriculum Path</p>
             <h2 id="track-heading" style="font-size: 1.35rem;">8-Quest Operations Track</h2>
           </div>
-          <span class="badge tabular-nums">08 Labs</span>
+          <span class="badge tabular-nums"><%= safeProgress.completedQuests.length %> / 08 Done</span>
         </div>
 
         <ol class="mission-list" id="mission-list">
-          <li class="mission-row" data-task="1">
-            <span class="mission-row__index">01</span>
-            <div>
-              <a href="/quest" class="mission-row__title">Search Engines &amp; GHDB</a>
-              <span class="mission-row__sub">OSINT Dorking · boliviatravelsite.com</span>
-            </div>
-            <span class="badge" data-task-badge>Queued</span>
-          </li>
-          <li class="mission-row" data-task="2">
-            <span class="mission-row__index">02</span>
-            <div>
-              <a href="/quest2" class="mission-row__title">Mirroring &amp; Downloading</a>
-              <span class="mission-row__sub">httrack · Embedded PTY Terminal</span>
-            </div>
-            <span class="badge" data-task-badge>Queued</span>
-          </li>
-          <li class="mission-row" data-task="3">
-            <span class="mission-row__index">03</span>
-            <div>
-              <a href="/quest3" class="mission-row__title">Getting Emails</a>
-              <span class="mission-row__sub">theHarvester · Domain Enumeration</span>
-            </div>
-            <span class="badge" data-task-badge>Queued</span>
-          </li>
-          <li class="mission-row" data-task="4">
-            <span class="mission-row__index">04</span>
-            <div>
-              <a href="/quest4" class="mission-row__title">Ping Sweep</a>
-              <span class="mission-row__sub">ICMP Host Discovery</span>
-            </div>
-            <span class="badge" data-task-badge>Queued</span>
-          </li>
-          <li class="mission-row" data-task="5">
-            <span class="mission-row__index">05</span>
-            <div>
-              <a href="/quest5" class="mission-row__title">Port Scanning</a>
-              <span class="mission-row__sub">Nmap Service Discovery</span>
-            </div>
-            <span class="badge" data-task-badge>Queued</span>
-          </li>
-          <li class="mission-row" data-task="6">
-            <span class="mission-row__index">06</span>
-            <div>
-              <a href="/quest6" class="mission-row__title">Password Scanning</a>
-              <span class="mission-row__sub">John the Ripper · Hash Audit</span>
-            </div>
-            <span class="badge" data-task-badge>Queued</span>
-          </li>
-          <li class="mission-row" data-task="7">
-            <span class="mission-row__index">07</span>
-            <div>
-              <a href="/quest7" class="mission-row__title">Medusa Credential Audit</a>
-              <span class="mission-row__sub">Brute-force Enumeration</span>
-            </div>
-            <span class="badge" data-task-badge>Queued</span>
-          </li>
-          <li class="mission-row" data-task="8">
-            <span class="mission-row__index">08</span>
-            <div>
-              <a href="/quest8" class="mission-row__title">Counter-Intrusion Reset</a>
-              <span class="mission-row__sub">Medusa · Access Hardening</span>
-            </div>
-            <span class="badge" data-task-badge>Queued</span>
-          </li>
+          <% const questRows = typeof quests !== 'undefined' ? quests : []; %>
+          <% for (const q of questRows) {
+            const done = safeProgress.byQuest && safeProgress.byQuest[q.num]?.status === 'completed';
+            const active = !done && q.num === safeProgress.currentQuest;
+          %>
+            <li class="mission-row <%= active ? 'mission-row--active' : '' %>" data-task="<%= q.num %>">
+              <span class="mission-row__index"><%= String(q.num).padStart(2, '0') %></span>
+              <div>
+                <a href="/quest/<%= q.num %>" class="mission-row__title"><%= q.title %></a>
+                <span class="mission-row__sub"><%= q.tool %> · <%= q.phase %></span>
+              </div>
+              <% if (done) { %>
+                <span class="badge badge--success tabular-nums">Done (+<%= safeProgress.byQuest[q.num].best_score %>)</span>
+              <% } else if (active) { %>
+                <span class="badge badge--primary">Active</span>
+              <% } else { %>
+                <span class="badge">Queued</span>
+              <% } %>
+            </li>
+          <% } %>
         </ol>
       </section>
     </div>
@@ -193,8 +159,8 @@
             <span class="ledger__val">Team Nerd Herd (CSIT321 Capstone)</span>
           </div>
           <div class="ledger__row">
-            <span class="ledger__key">Chapters</span>
-            <span class="ledger__val">4 pre-compiled Godot WASM story modules</span>
+            <span class="ledger__key">Backend</span>
+            <span class="ledger__val">Express 5 · TypeScript · Neon Postgres</span>
           </div>
         </div>
       </div>
@@ -207,66 +173,34 @@
     (() => {
       const taskRoutes = {
         1: '/Chapter1/index.html',
-        2: '/quest2',
-        3: '/quest3',
+        2: '/quest/2',
+        3: '/quest/3',
         4: '/Chapter2/index.html',
-        5: '/quest5',
+        5: '/quest/5',
         6: '/Chapter3/index.html',
-        7: '/quest7',
-        8: '/quest8',
+        7: '/quest/7',
+        8: '/quest/8',
       };
 
-      const levelEl = document.getElementById('here');
-      const scoreEl = document.getElementById('scorehere');
       const alertEl = document.getElementById('dashboard-alert');
-      const statusBadge = document.getElementById('status-badge');
       const resumeBtn = document.getElementById('btn-resume-mission');
       const startBtn = document.getElementById('btn-start-beginning');
       const uploadInput = document.getElementById('upload');
       const avatarImg = document.getElementById('display-image');
 
-      const storedTask = parseInt(localStorage.getItem('last_task_num') || localStorage.getItem('current_task_num') || '1', 10);
-      const currentTask = Number.isNaN(storedTask) || storedTask < 1 ? 1 : storedTask;
-      const storedScore = parseInt(localStorage.getItem('current_scores') || localStorage.getItem('last_scores') || '0', 10) || 0;
-
-      if (levelEl) levelEl.textContent = String(Math.min(currentTask, 8));
-      if (scoreEl) scoreEl.textContent = String(storedScore);
+      const currentTask = parseInt(resumeBtn?.dataset.currentQuest || '1', 10) || 1;
 
       const savedAvatar = localStorage.getItem('tron_avatar_dataurl');
       if (savedAvatar && avatarImg) avatarImg.src = savedAvatar;
 
-      document.querySelectorAll('#mission-list .mission-row').forEach((row) => {
-        const num = parseInt(row.dataset.task || '0', 10);
-        const badge = row.querySelector('[data-task-badge]');
-        if (currentTask > 8 || (currentTask === 8 && localStorage.getItem('last_task_num') === '9')) {
-          if (badge) {
-            badge.className = 'badge badge--success';
-            badge.textContent = 'Done';
-          }
-        } else if (num < currentTask) {
-          if (badge) {
-            badge.className = 'badge badge--success';
-            badge.textContent = 'Done';
-          }
-        } else if (num === currentTask) {
-          row.classList.add('mission-row--active');
-          if (badge) {
-            badge.className = 'badge badge--primary';
-            badge.textContent = 'Active';
-          }
-        }
-      });
-
-      if (currentTask > 8) {
-        if (alertEl) alertEl.hidden = false;
-        if (statusBadge) {
-          statusBadge.className = 'badge badge--success';
-          statusBadge.textContent = 'Completed';
-        }
-      }
-
       if (startBtn) {
-        startBtn.addEventListener('click', () => {
+        startBtn.addEventListener('click', async () => {
+          startBtn.disabled = true;
+          try {
+            await fetch('/api/progress/reset', { method: 'POST' });
+          } catch (_) {
+            // Continue redirect even if offline
+          }
           localStorage.setItem('current_task_num', '1');
           localStorage.setItem('last_task_num', '1');
           localStorage.setItem('current_scores', '0');
@@ -283,9 +217,7 @@
             if (alertEl) alertEl.hidden = false;
             return;
           }
-          localStorage.setItem('current_task_num', String(currentTask));
-          localStorage.setItem('current_scores', String(storedScore));
-          window.location.assign(taskRoutes[currentTask] || '/quest');
+          window.location.assign(taskRoutes[currentTask] || '/quest/1');
         });
       }
 
@@ -301,7 +233,7 @@
               try {
                 localStorage.setItem('tron_avatar_dataurl', url);
               } catch (_) {
-                // Ignore quota exceeded for large images
+                // Ignore quota exceeded
               }
             }
           };

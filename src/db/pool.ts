@@ -1,0 +1,70 @@
+import pg from 'pg';
+import { env } from '../config/env.js';
+
+const { Pool } = pg;
+
+let poolInstance: pg.Pool | null = null;
+
+export function isDbConfigured(): boolean {
+  return Boolean(env.DATABASE_URL);
+}
+
+export function getPool(): pg.Pool {
+  if (!env.DATABASE_URL) {
+    throw new Error('DATABASE_URL is not configured. Run `neon deploy` or set DATABASE_URL in .env.');
+  }
+  if (!poolInstance) {
+    const isLocal = env.DATABASE_URL.includes('localhost') || env.DATABASE_URL.includes('127.0.0.1');
+    poolInstance = new Pool({
+      connectionString: env.DATABASE_URL,
+      ssl: isLocal ? false : { rejectUnauthorized: false },
+      max: 10,
+      idleTimeoutMillis: 30_000,
+    });
+  }
+  return poolInstance;
+}
+
+export async function ensureSchema(): Promise<void> {
+  if (!isDbConfigured()) return;
+  const pool = getPool();
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS users (
+      id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+      username VARCHAR(64) NOT NULL UNIQUE,
+      password_hash VARCHAR(255) NOT NULL,
+      full_name VARCHAR(255) NOT NULL,
+      email VARCHAR(255) NOT NULL UNIQUE,
+      university_code VARCHAR(32),
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+
+    CREATE TABLE IF NOT EXISTS quest_progress (
+      id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      quest_num SMALLINT NOT NULL CHECK (quest_num BETWEEN 1 AND 8),
+      status VARCHAR(24) NOT NULL DEFAULT 'in_progress',
+      best_score INTEGER NOT NULL DEFAULT 0,
+      completed_in_window BOOLEAN NOT NULL DEFAULT FALSE,
+      submitted_answer VARCHAR(255),
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      completed_at TIMESTAMPTZ,
+      UNIQUE (user_id, quest_num)
+    );
+
+    CREATE TABLE IF NOT EXISTS user_sessions (
+      sid VARCHAR NOT NULL PRIMARY KEY,
+      sess JSON NOT NULL,
+      expire TIMESTAMP(6) NOT NULL
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_user_sessions_expire ON user_sessions (expire);
+  `);
+}
+
+export async function closePool(): Promise<void> {
+  if (poolInstance) {
+    await poolInstance.end();
+    poolInstance = null;
+  }
+}

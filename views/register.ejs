@@ -13,6 +13,13 @@
       </div>
 
       <form action="/createUser" method="POST" class="form-stack">
+        <% if (typeof error !== 'undefined' && error) { %>
+          <div class="status-banner status-banner--danger" role="alert">
+            <strong aria-hidden="true">[ERR]</strong>
+            <span><%= error %></span>
+          </div>
+        <% } %>
+
         <fieldset class="form-fieldset form-stack">
           <legend>Required fields marked *</legend>
 

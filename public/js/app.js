@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Tron VLE — Embedded Terminal Client (xterm.js + socket.io on :4024)
+   Tron VLE — Embedded Terminal Client (xterm.js + same-origin authenticated socket.io)
    Reads OKLCH design tokens via tronUI.readTokenHex (no hardcoded hex).
    ========================================================================== */
 
@@ -28,7 +28,7 @@
   });
 
   term.open(host);
-  term.writeln('Tron Lab Shell — initializing socket on :4024...');
+  term.writeln('Tron Lab Shell — authenticating session...');
 
   const setStatus = (state, label) => {
     if (!statusEl) return;
@@ -42,25 +42,24 @@
     return;
   }
 
-  const wsProtocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-  const socketUrl = `${wsProtocol}//${window.location.hostname}:4024`;
-  const socket = io(socketUrl, {
+  const socket = io({
     reconnectionAttempts: 4,
     timeout: 4000,
   });
 
   socket.on('connect', () => {
-    setStatus('success', 'Connected (:4024)');
+    setStatus('success', 'Authenticated');
     term.writeln('Connected to Tron PTY shell.');
     term.write('\r\n');
   });
 
-  socket.on('connect_error', () => {
-    setStatus('warning', 'PTY Offline (:4024)');
+  socket.on('connect_error', (err) => {
+    setStatus('danger', err?.message || 'Auth Required');
+    term.writeln(`Connection refused: ${err?.message || 'sign in first'}`);
   });
 
   socket.on('disconnect', () => {
-    setStatus('danger', 'Disconnected');
+    setStatus('warning', 'Disconnected');
   });
 
   socket.on('terminal.incomingData', (data) => {
