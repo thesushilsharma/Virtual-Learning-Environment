@@ -8,12 +8,12 @@ var  { pool , session } = require('./database.js');
 require('./terminal.js');
 
 //CREATE TABLE `test`.`project` (`user` INT(7) NOT NULL AUTO_INCREMENT , `password` VARCHAR(255) NOT NULL , `email` VARCHAR(255) NOT NULL , `name` VARCHAR(255) NOT NULL , PRIMARY KEY (`user`), UNIQUE `email` (`email`)) ENGINE = InnoDB;
-const Port = process.env.PORT;
+const Port = process.env.PORT || 3000;
 app.listen(Port,
     () => console.log(`Server Started on port ${Port}...`));
 
-app.use(express.json())
-//middleware to read req.body.<params>
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
 
 //const sessionStore = new MySQLStore(db);
 app.use(session({
@@ -24,20 +24,16 @@ app.use(session({
 
 // Static Files
 app.use(express.static(path.join(__dirname, 'public')));
-app.use('/css', express.static(__dirname + 'public/css'));
-app.use('/js', express.static(__dirname + 'public/js'));
-app.use('/img', express.static(__dirname + 'public/img'));
-app.use('/Hints', express.static(__dirname + 'public/Hints'));
-app.use('/Chapter1', express.static(__dirname + 'public/Chapter1'));
-app.use('/Chapter2', express.static(__dirname + 'public/Chapter2'));
-app.use('/Chapter2ends', express.static(__dirname + 'public/Chapter2ends'));
-app.use('/Chapter3', express.static(__dirname + 'public/Chapter3'));
-app.use('/Chapter3ends', express.static(__dirname + 'public/Chapter3ends'));
-app.use('/Chapter4', express.static(__dirname + 'public/Chapter4'));
-
-
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+app.use('/css', express.static(path.join(__dirname, 'public/css')));
+app.use('/js', express.static(path.join(__dirname, 'public/js')));
+app.use('/img', express.static(path.join(__dirname, 'public/img')));
+app.use('/Hints', express.static(path.join(__dirname, 'public/Hints')));
+app.use('/Chapter1', express.static(path.join(__dirname, 'public/Chapter1')));
+app.use('/Chapter2', express.static(path.join(__dirname, 'public/Chapter2')));
+app.use('/Chapter2ends', express.static(path.join(__dirname, 'public/Chapter2ends')));
+app.use('/Chapter3', express.static(path.join(__dirname, 'public/Chapter3')));
+app.use('/Chapter3ends', express.static(path.join(__dirname, 'public/Chapter3ends')));
+app.use('/Chapter4', express.static(path.join(__dirname, 'public/Chapter4')));
 
 app.set('views', path.join(__dirname, 'views'));
 app.set("view engine", "ejs")

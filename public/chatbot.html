@@ -1,50 +1,88 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
   <meta charset="UTF-8">
-  <meta charset="UTF-8">
-  <title>TRONBOT</title>
-
-  <link rel="stylesheet" href="css/chatbot.css">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TronBot Assistant | Tron VLE</title>
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/app.css">
+  <script defer src="/js/ui.js"></script>
 </head>
-
 <body>
-  <div class="textanim-container">
-    <h1 class="textanim-title">What can this TRONBOT do?</h1>
-    <span class="textanim-hidden">
-      <p>Can learn user's name, change it's own name, answer any ethical hacking related questions questions, help you
-        with your quests, answer your questions about the game and features some interactions. This chatbot can also
-        talk.
-      </p>
-    </span>
-  </div>
-
-  <div id="myid"></div>
-  <div id="player"></div>
-
-  <div id='bodybox'>
-    <div id='chatborder'>
-      <p id="chatlog7" class="chatlog">&nbsp;</p>
-      <p id="chatlog6" class="chatlog">&nbsp;</p>
-      <p id="chatlog5" class="chatlog">&nbsp;</p>
-      <p id="chatlog4" class="chatlog">&nbsp;</p>
-      <p id="chatlog3" class="chatlog">&nbsp;</p>
-      <p id="chatlog2" class="chatlog">&nbsp;</p>
-      <p id="chatlog1" class="chatlog">&nbsp;</p>
-      <input type="text" name="chat" id="chatbox" placeholder="Ask questions here." onfocus="placeHolder()">
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+  <header class="topbar">
+    <div class="topbar__inner">
+      <a href="/dashboard" class="brand">
+        <img src="/img/tron_logo.png" alt="" class="brand__logo" width="34" height="34">
+        <span>TRON</span>
+        <span class="brand__tag">TronBot</span>
+      </a>
+      <nav aria-label="Utility" class="nav-links">
+        <a href="/dashboard" class="nav-link">Dashboard</a>
+        <a href="/book.html" class="nav-link">Field Manual</a>
+        <a href="/Hints/index.html" class="nav-link">Hints</a>
+      </nav>
     </div>
+  </header>
 
-    <br>
-    <p>Proper way to chat with this chatbot:</p>
-    <ol style="list-style-type:decimal">
-      <li> Only ask General information about the subject or the quests. </li>
-      <li> You can ask about the website and how to find something. </li>
-      <li> Long messages of our chatbot has no audio responses but still provide messages. This is a limitation of the
-        software. </li>
-  </div>
+  <main id="main-content" tabindex="-1" class="page-main container">
+    <div class="grid-2">
+      <section class="panel stack-md" aria-labelledby="bot-heading">
+        <div class="panel__header">
+          <div>
+            <p class="eyebrow">Tactical Assistant</p>
+            <h1 id="bot-heading" style="font-size: 1.5rem;">TronBot Console</h1>
+          </div>
+          <span class="badge badge--primary">Online</span>
+        </div>
 
-  <script src="js/chatbot.js"></script>
+        <div id="tronbot-feed" class="chat-feed" role="log" aria-live="polite" aria-label="TronBot messages">
+          <div class="chat-msg chat-msg--bot">
+            <strong>TronBot: </strong>
+            <span>Ask about quests 1–8, ethical hacking tools, timer scoring, or the Field Manual.</span>
+          </div>
+        </div>
 
+        <form id="tronbot-form" class="form-stack">
+          <div class="field">
+            <label for="tronbot-input" class="field__label">Question</label>
+            <input
+              type="text"
+              id="tronbot-input"
+              class="field__control"
+              placeholder="Ask about a quest or tool..."
+              autocomplete="off"
+              required
+            >
+          </div>
+
+          <label class="checkbox-row text-sm text-muted" for="tronbot-voice">
+            <input type="checkbox" id="tronbot-voice">
+            <span>Read replies aloud</span>
+          </label>
+
+          <button type="submit" class="btn btn--primary">Send Message</button>
+        </form>
+      </section>
+
+      <aside class="panel stack-md" aria-labelledby="bot-guide-heading">
+        <h2 id="bot-guide-heading" style="font-size: 1.2rem;">Usage Guidelines</h2>
+        <div class="ledger">
+          <div class="ledger__row">
+            <span class="ledger__key">Scope</span>
+            <span class="ledger__val">Ask about ethical hacking topics, quests 1–8, or site navigation.</span>
+          </div>
+          <div class="ledger__row">
+            <span class="ledger__key">Tools</span>
+            <span class="ledger__val">Supports GHDB, httrack, theHarvester, ping, nmap, John, and Medusa.</span>
+          </div>
+          <div class="ledger__row">
+            <span class="ledger__key">Speech</span>
+            <span class="ledger__val">Toggle "Read replies aloud" to use browser SpeechSynthesis.</span>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
 </body>
 </html>

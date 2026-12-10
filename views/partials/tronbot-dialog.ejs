@@ -1,0 +1,49 @@
+<dialog id="tronbot-dialog" class="modal modal__drawer" aria-labelledby="tronbot-title" data-close-on-backdrop>
+  <div class="modal__inner">
+    <div class="modal__header">
+      <div>
+        <p class="eyebrow">Tactical Assistant</p>
+        <h1 id="tronbot-title" style="font-size: 1.25rem;">TronBot</h1>
+      </div>
+      <form method="dialog">
+        <button type="submit" class="btn btn--outline btn--sm" aria-label="Close TronBot">Close</button>
+      </form>
+    </div>
+
+    <div class="modal__body stack-md">
+      <p class="text-sm text-muted">
+        Ask about quests 1–8, ethical hacking tools (GHDB, httrack, theHarvester, ping, nmap, John, Medusa), or timer scoring.
+      </p>
+
+      <div id="tronbot-feed" class="chat-feed" role="log" aria-live="polite" aria-label="TronBot conversation">
+        <div class="chat-msg chat-msg--bot">
+          <strong>TronBot: </strong>
+          <span>Ready for briefing. Ask about any quest or cybersecurity concept.</span>
+        </div>
+      </div>
+
+      <form id="tronbot-form" class="form-stack">
+        <div class="field">
+          <label for="tronbot-input" class="field__label">Your question</label>
+          <input
+            type="text"
+            id="tronbot-input"
+            class="field__control"
+            placeholder="e.g., How does Task 6 work?"
+            autocomplete="off"
+          >
+        </div>
+
+        <label class="checkbox-row text-sm text-muted" for="tronbot-voice">
+          <input type="checkbox" id="tronbot-voice">
+          <span>Read replies aloud</span>
+        </label>
+
+        <div class="btn-group">
+          <button type="submit" class="btn btn--primary">Send</button>
+          <a href="/chatbot.html" target="_blank" rel="noopener noreferrer" class="btn btn--ghost btn--sm">Open full view</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</dialog>

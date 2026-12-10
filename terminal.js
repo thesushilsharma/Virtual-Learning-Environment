@@ -1,52 +1,47 @@
-const express = require('express'), http = require('http');
+const express = require('express');
+const http = require('http');
+const pty = require('node-pty');
+const os = require('os');
+require('dotenv').config();
+
 const app = express();
-const path = require('path');
 const server = http.createServer(app);
-require("dotenv").config();
+const shell = os.platform() === 'win32' ? 'pwsh.exe' : 'bash';
 
-const pty = require("node-pty");
-const os = require("os");
-
-var shell = os.platform() === "win32" ? "pwsh.exe" : "bash";
-
-const io = require("socket.io")(server, {
-    cors: { origin: "*" },
+const io = require('socket.io')(server, {
+  cors: { origin: '*' },
 });
 
-io.on("connection", (socket) => {
-    var ptyProcess = pty.spawn(shell, [], {
-        name: "xterm-256color",
-        cols: 80,
-        rows: 30,
-        cwd: process.env.HOME,
-        env: process.env,
-    });
+io.on('connection', (socket) => {
+  console.log('Client connected to terminal socket:', socket.id);
 
-    ptyProcess.on("data", function (data) {
-        io.emit("terminal.incomingData", data);
-    });
+  const ptyProcess = pty.spawn(shell, [], {
+    name: 'xterm-256color',
+    cols: 80,
+    rows: 24,
+    cwd: process.env.HOME || process.env.USERPROFILE || process.cwd(),
+    env: process.env,
+  });
 
-    socket.on("terminal.keystroke", (data) => {
-        ptyProcess.write(data);
-    });
+  ptyProcess.on('data', (data) => {
+    socket.emit('terminal.incomingData', data);
+  });
+
+  socket.on('terminal.keystroke', (data) => {
+    ptyProcess.write(data);
+  });
+
+  socket.on('disconnect', () => {
+    console.log('Disconnected terminal socket:', socket.id);
+    try {
+      ptyProcess.kill();
+    } catch (_) {
+      // Process already exited
+    }
+  });
 });
 
-// app.get('/', (req, res) => {
-//     res.sendFile(path.join(__dirname, "../client"))
-// })
-
-const port = process.env.Port | 4024;
+const port = process.env.PORT_TERMINAL || process.env.Port || 4024;
 server.listen(port, () => {
-    console.log(`Server listening on : ${port}`)
-});
-
-io.on("connection", socket => {
-    console.log("Client connect to socket.", socket.id);
-
-    this.socket = socket;
-
-    // Just logging when socket disconnects.
-    this.socket.on("disconnect", () => {
-        console.log("Disconnected Socket: ", socket.id);
-    });
+  console.log(`Terminal server listening on : ${port}`);
 });

@@ -1,128 +1,110 @@
 <!DOCTYPE html>
-    <head>
-        <link href="https://fonts.googleapis.com/css2?family=Reenie+Beanie&display=swap" rel="stylesheet">
-        <style>
-            body {
-            margin: 20px auto;
-            font-family: 'Lato';
-            background:rgb(30, 29, 31);
-            color:#fff;
-            }
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mission Hints | Tron VLE</title>
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+  <header class="topbar">
+    <div class="topbar__inner">
+      <a href="/dashboard" class="brand">
+        <img src="/img/tron_logo.png" alt="" class="brand__logo" width="34" height="34">
+        <span>TRON</span>
+        <span class="brand__tag">Hint Archive</span>
+      </a>
+      <nav aria-label="Utility" class="nav-links">
+        <a href="/dashboard" class="nav-link">Dashboard</a>
+        <a href="/book.html" class="nav-link">Field Manual</a>
+        <a href="/Hints/index.html" class="nav-link" aria-current="page">Hints</a>
+      </nav>
+    </div>
+  </header>
 
-            *{
-            margin:0;
-            padding:0;
-            }
+  <main id="main-content" tabindex="-1" class="page-main container stack-lg">
+    <section class="panel stack-md" aria-labelledby="hints-heading">
+      <div class="panel__header">
+        <div>
+          <p class="eyebrow">Tactical Reference</p>
+          <h1 id="hints-heading" style="font-size: 1.75rem;">Mission Hint Sheets</h1>
+        </div>
+        <span class="badge tabular-nums">08 Tasks</span>
+      </div>
 
-            h2 {
-            font-weight: bold;
-            font-size: 2rem;
-            }
-            p {
-            font-family: 'Reenie Beanie';
-            font-size: 2rem;
-            }
-            ul,li{
-            list-style:none;
-            }
-            ul{
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: center;
-            }
-            ul li a{
-            text-decoration:none;
-            color:#000;
-            background:#ffc;
-            display:block;
-            height:10em;
-            width:10em;
-            padding:1em;
-            box-shadow: 5px 5px 7px rgba(33,33,33,.7);
-            transform: rotate(-6deg);
-            transition: transform .15s linear;
-            }
+      <p class="lead">
+        Select a mission below to open its step-by-step tool hints and command syntax.
+      </p>
 
-            ul li:nth-child(even) a{
-            transform:rotate(4deg);
-            position:relative;
-            top:5px;
-            background:#cfc;
-            }
-            ul li:nth-child(3n) a{
-            transform:rotate(-3deg);
-            position:relative;
-            top:-5px;
-            background:#ccf;
-            }
-            ul li:nth-child(5n) a{
-            transform:rotate(5deg);
-            position:relative;
-            top:-10px;
-            }
-
-            ul li a:hover,ul li a:focus{
-            box-shadow:10px 10px 7px rgba(0,0,0,.7);
-            transform: scale(1.25);
-            position:relative;
-            z-index:5;
-            }
-
-            ul li{
-            margin:1em;
-            }
-        </style>
-    </head>        
-    <body>
-        <ul>
-        <li>
-            <a href="/Hints/assets/T1.html" contenteditable="false">
-            <h2>Task 1</h2>
-            <p>Google directory</p>
-            </a>    
+      <ol class="mission-list">
+        <li class="mission-row">
+          <span class="mission-row__index">01</span>
+          <div>
+            <a href="/Hints/assets/T1.html" class="mission-row__title">Task 1 · Google Directory (GHDB)</a>
+            <span class="mission-row__sub">Search engine directives &amp; indexed directory inspection</span>
+          </div>
+          <a href="/quest" class="btn btn--outline btn--sm">Open Quest</a>
         </li>
-        <li>
-            <a href="/Hints/assets/T2.html" contenteditable="false">
-            <h2>Task 2</h2>
-            <p>Mirroring and downloading</p>
-            </a>
+        <li class="mission-row">
+          <span class="mission-row__index">02</span>
+          <div>
+            <a href="/Hints/assets/T2.html" class="mission-row__title">Task 2 · Mirroring and Downloading</a>
+            <span class="mission-row__sub">Website copying with httrack</span>
+          </div>
+          <a href="/quest2" class="btn btn--outline btn--sm">Open Quest</a>
         </li>
-        <li>
-            <a href="/Hints/assets/T3.html" contenteditable="false">
-            <h2>Task 3</h2>
-            <p>Getting emails</p>
-            </a>
+        <li class="mission-row">
+          <span class="mission-row__index">03</span>
+          <div>
+            <a href="/Hints/assets/T3.html" class="mission-row__title">Task 3 · Getting Emails</a>
+            <span class="mission-row__sub">Domain email enumeration with theHarvester</span>
+          </div>
+          <a href="/quest3" class="btn btn--outline btn--sm">Open Quest</a>
         </li>
-        <li>
-            <a href="/as contenteditable="false">
-            <h2>Task 4</h2>
-            <p>Ping Sweep</p>
-            </a>
+        <li class="mission-row">
+          <span class="mission-row__index">04</span>
+          <div>
+            <a href="/Hints/assets/T4.html" class="mission-row__title">Task 4 · Ping Sweep</a>
+            <span class="mission-row__sub">ICMP reachability checks across candidate IPs</span>
+          </div>
+          <a href="/quest4" class="btn btn--outline btn--sm">Open Quest</a>
         </li>
-        <li>
-            <a href="/Hints/assets/T5.html" contenteditable="false">
-            <h2>Task 5</h2>
-            <p>Port Scanning</p>
-            </a>
+        <li class="mission-row">
+          <span class="mission-row__index">05</span>
+          <div>
+            <a href="/Hints/assets/T5.html" class="mission-row__title">Task 5 · Port Scanning</a>
+            <span class="mission-row__sub">Open service discovery with Nmap</span>
+          </div>
+          <a href="/quest5" class="btn btn--outline btn--sm">Open Quest</a>
         </li>
-        <li>
-            <a href="/Hints/assets/T6.html" contenteditable="false">
-            <h2>Task 6</h2>
-            <p>Wireshark</p>
-            </a>
+        <li class="mission-row">
+          <span class="mission-row__index">06</span>
+          <div>
+            <a href="/Hints/assets/T6.html" class="mission-row__title">Task 6 · Wireshark</a>
+            <span class="mission-row__sub">Packet inspection &amp; hash extraction notes</span>
+          </div>
+          <a href="/quest6" class="btn btn--outline btn--sm">Open Quest</a>
         </li>
-        <li>
-            <a href="/Hints/assets/T7.html" contenteditable="false">
-            <h2>Task 7</h2>
-            <p>Jack the Ripper</p>
-            </a>
+        <li class="mission-row">
+          <span class="mission-row__index">07</span>
+          <div>
+            <a href="/Hints/assets/T7.html" class="mission-row__title">Task 7 · John the Ripper</a>
+            <span class="mission-row__sub">Wordlist &amp; hash auditing</span>
+          </div>
+          <a href="/quest7" class="btn btn--outline btn--sm">Open Quest</a>
         </li>
-        <li>
-            <a href="/Hints/assets/T8.html" contenteditable="false">
-            <h2>Task 8</h2>
-            <p>Military Login Page</p>
-            </a>
+        <li class="mission-row">
+          <span class="mission-row__index">08</span>
+          <div>
+            <a href="/Hints/assets/T8.html" class="mission-row__title">Task 8 · Military Login Page (Medusa)</a>
+            <span class="mission-row__sub">Credential auditing and post-login reset</span>
+          </div>
+          <a href="/quest8" class="btn btn--outline btn--sm">Open Quest</a>
         </li>
-        </ul>
-    </body>
+      </ol>
+    </section>
+  </main>
+</body>
 </html>

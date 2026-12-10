@@ -1,27 +1,80 @@
-<!DOCTYPE html>
-<html lang="en">
-
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Login Page</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-</head>
-
+<%- include('partials/head', { title: 'Sign In' }) %>
 <body>
-  <section class="text-gray-400 bg-gray-900 body-font relative">
-    <h1 class="sm:text-3xl text-2xl font-medium title-font mb-4 text-white text-center">Have an account?</h1>
-    <form action="/login" method="POST" class="lg:w-1/2 md:w-2/3 mx-auto">
-      <div class="error"></div><br>
-      <label class="leading-7 text-sm text-gray-400" for="user">Username</label><br>
-      <input class="w-full bg-gray-800 bg-opacity-40 rounded border border-gray-700 focus:border-purple-500 focus:bg-gray-900 focus:ring-2 focus:ring-purple-900 text-base outline-none text-gray-100 py-1 px-3 leading-8 transition-colors duration-200 ease-in-out" type="text" name="user" id="user" required /><br>
-      <label class="leading-7 text-sm text-gray-400" for="password">Password</label><br>
-      <input class="w-full bg-gray-800 bg-opacity-40 rounded border border-gray-700 focus:border-purple-500 focus:bg-gray-900 focus:ring-2 focus:ring-purple-900 text-base outline-none text-gray-100 py-1 px-3 leading-8 transition-colors duration-200 ease-in-out" type="password" name="password" id="password" required><br>
-      <input class="flex mx-auto text-white bg-purple-500 border-0 py-2 px-8 focus:outline-none hover:bg-purple-600 rounded text-lg" type="submit" value="login"><br>
-    </form>
-    <a class="flex mx-auto mt-16 text-white bg-purple-500 border-0 py-2 px-8 focus:outline-none hover:bg-purple-600 rounded text-lg" href="/createUser">Don't have an account? Register</a>
-  </section>
+  <%- include('partials/header', { activePage: 'login', isAuthed: false, brandHref: '/' }) %>
 
+  <main id="main-content" tabindex="-1" class="page-main page-main--centered container">
+    <section class="panel stack-lg" style="width: min(460px, 100%);" aria-labelledby="login-heading">
+      <div>
+        <p class="eyebrow">Cadet Authentication</p>
+        <h1 id="login-heading" style="font-size: 1.75rem;">Sign in to Tron</h1>
+        <p class="text-sm text-muted mt-1">
+          Enter your university-issued cadet username and password to resume your labs.
+        </p>
+      </div>
+
+      <form action="/login" method="POST" class="form-stack">
+        <div class="field">
+          <label for="user" class="field__label">Username</label>
+          <span id="user-hint" class="field__hint">Format: University code + Student ID (e.g., UOWD123456)</span>
+          <input
+            type="text"
+            id="user"
+            name="user"
+            class="field__control"
+            autocomplete="username"
+            autocorrect="off"
+            autocapitalize="none"
+            spellcheck="false"
+            enterkeyhint="next"
+            aria-describedby="user-hint"
+            data-error="user-error"
+            required
+          >
+          <div id="user-error" class="error-msg">
+            <span aria-hidden="true">[!]</span>
+            <span>Enter your cadet username.</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="row-between">
+            <label for="password" class="field__label">Password</label>
+            <button
+              type="button"
+              class="btn btn--ghost btn--sm"
+              data-toggle-password="password"
+              aria-pressed="false"
+              style="min-block-size: 28px; padding: 0.15rem 0.5rem;"
+            >
+              Show
+            </button>
+          </div>
+          <input
+            type="password"
+            id="password"
+            name="password"
+            class="field__control"
+            autocomplete="current-password"
+            enterkeyhint="done"
+            data-error="password-error"
+            required
+          >
+          <div id="password-error" class="error-msg">
+            <span aria-hidden="true">[!]</span>
+            <span>Enter your password.</span>
+          </div>
+        </div>
+
+        <div class="btn-group mt-1">
+          <button type="submit" class="btn btn--primary" style="flex: 1 1 auto;">Sign In</button>
+        </div>
+      </form>
+
+      <div class="row-between text-sm text-muted" style="padding-block-start: 1rem; border-block-start: 1px solid var(--border);">
+        <span>Need a cadet account?</span>
+        <a href="/createUser">Register here</a>
+      </div>
+    </section>
+  </main>
 </body>
-
 </html>

@@ -1,628 +1,314 @@
-<!DOCTYPE html>
-<html lang="en">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard</title>
-</head>
-<style>
-    /* * {
-           margin: 0;
-           box-sizing: border-box;
-           font-family: HelveticaNeue, Helvetica, sans-serif;
-      } */
-    .nav {
-        color: white;
-    }
-
-    .nav__trigger-finger {
-        position: fixed;
-        top: 0;
-        right: 0;
-        z-index: 20;
-        display: flex;
-        align-items: center;
-        width: 25px;
-        height: 20px;
-        margin-top: 80px;
-        margin-right: 50px;
-        color: indigo;
-        border: slateblue 10px;
-    }
-
-    .nav__trigger-finger::before {
-        content: '';
-        position: absolute;
-        top: -5px;
-        left: -5px;
-        bottom: -5px;
-        right: -5px;
-        background: indigo;
-        opacity: 0;
-        z-index: -1;
-        transition: opacity 0.3s cubic-bezier(0.75, 0, 0.25, 1);
-    }
-
-    .nav__trigger-finger span {
-        display: block;
-        width: 100%;
-        height: 2px;
-        transition: transform 1s cubic-bezier(0.75, 0, 0.25, 1);
-        background: currentColor;
-    }
-
-    .nav__trigger-finger span::before,
-    .nav__trigger-finger span::after {
-        content: "";
-        position: absolute;
-        left: 0;
-        right: 0;
-        display: block;
-        height: 2px;
-        background: currentColor;
-        transition: transform 0.4s cubic-bezier(0.75, 0, 0.25, 1), top 0.4s 0.4s cubic-bezier(0.75, 0, 0.25, 1), background 0.2s cubic-bezier(0.75, 0, 0.25, 1);
-    }
-
-    .nav__trigger-finger span::before {
-        top: 0;
-    }
-
-    .nav__trigger-finger span::after {
-        top: calc(100% - 2px);
-    }
-
-    .nav__trigger-input,
-    .nav__submenu-trigger-input {
-        opacity: 0;
-        width: 0;
-        height: 0;
-        appearance: none;
-        position: fixed;
-    }
-
-    .nav__trigger-input:focus+label {
-        color: white;
-    }
-
-    .nav__trigger-input:focus+label::before {
-        opacity: 1;
-    }
-
-    .nav__trigger-input:checked+label {
-        height: 10px;
-        color: white;
-    }
-
-    .nav__trigger-input:checked+label span {
-        transform: rotate(45deg);
-    }
-
-    .nav__trigger-input:checked+label span::before,
-    .nav__trigger-input:checked+label span::after {
-        top: calc(50% - 1px);
-        transition: transform 0.4s 0.4s cubic-bezier(0.75, 0, 0.25, 1), top 0.4s cubic-bezier(0.75, 0, 0.25, 1), background 0.2s cubic-bezier(0.75, 0, 0.25, 1);
-    }
-
-    .nav__trigger-input:checked+label span::after {
-        transform: rotate(90deg);
-    }
-
-    .nav__trigger-input:checked~ul {
-        z-index: 9;
-        transform: none;
-        transition: 0.5s cubic-bezier(0.75, 0, 0.25, 1);
-    }
-
-    .nav__list {
-        position: fixed;
-        /* overflow-y: scroll; */
-        top: 0;
-        left: 0;
-        bottom: 0;
-        right: 0;
-        z-index: -1;
-        background: indigo;
-        font-size: 30px;
-        padding: 20px;
-        transform: translate(50vw) rotate(45deg);
-        transition: 0.2s cubic-bezier(0.5, 0, 0.25, 1);
-    }
-
-    .nav__item {
-        list-style: none;
-    }
-
-    .nav__item+.nav__item {
-        margin-top: 20px;
-    }
-
-    .nav__submenu-trigger-input:checked+label::after {
-        transform: translateY(10px);
-    }
-
-    .nav__submenu-trigger-input:checked~ul {
-        display: block;
-    }
-
-    .nav__submenu-trigger-input:focus+label::after {
-        transform: translateY(5px);
-    }
-
-    .nav__submenu-trigger-finger::after {
-        content: '';
-        display: inline-block;
-        border: 10px solid transparent;
-        border-top-color: white;
-        transition: 0.4s cubic-bezier(0.5, 0, 0.25, 1);
-    }
-
-    .nav__link {
-        text-decoration: none;
-        color: inherit;
-    }
-
-    .nav__list-child {
-        display: none;
-        font-size: 20px;
-        margin-top: 10px;
-        padding-left: 20px;
-    }
-</style>
-<style>
-    body {
-        background-color: #000;
-        margin: 0;
-        overflow: hidden;
-        padding: 0;
-        /* color: #8000ff; */
-    }
-
-    .screen {
-        animation: colorPulse 5s infinite ease-in-out;
-        background-image: radial-gradient(#444, #111);
-        box-shadow: 0 0 5vmin 1vmin #000 inset;
-        box-sizing: border-box;
-        /* font-family:'Fira Mono', monospace; */
-        /* font-size:20px; */
-        height: 100vh;
-        overflow: hidden;
-        padding: 10vmin;
-        width: 100vw;
-        color: #8000ff;
-    }
-
-    .screen:before {
-        animation: wave 10s infinite ease-in-out;
-        content: "";
-        height: 20vh;
-        left: 0;
-        opacity: .5;
-        position: absolute;
-        right: 0;
-        z-index: 1;
-    }
-
-    .screen:after {
-        background-image: linear-gradient(transparent, transparent 3px, #222);
-        background-size: 4px 4px;
-        bottom: 0;
-        content: "";
-        left: 0;
-        pointer-events: none;
-        position: absolute;
-        right: 0;
-        top: 0;
-        z-index: 2;
-    }
-
-    p:last-child:after {
-        animation: blink 1s infinite;
-        content: "_";
-    }
-
-    @keyframes colorPulse {
-
-        0%,
-        100% {
-            color: #9845cc;
-        }
-
-        48%,
-        52% {
-            color: #b342fa;
-        }
-
-        50% {
-            color: #9D00FF;
-        }
-    }
-
-    @keyframes wave {
-        0% {
-            box-shadow: 0 -10vh 20vh #0c0;
-            top: -100vh;
-        }
-
-        48%,
-        52% {
-            box-shadow: 0 -10vh 20vh #090;
-        }
-
-        50% {
-            box-shadow: 0 -10vh 20vh #060;
-        }
-
-        100% {
-            box-shadow: 0 -10vh 20vh #0c0;
-            top: 200vh;
-        }
-    }
-
-    @keyframes blink {
-        50% {
-            opacity: 0;
-        }
-    }
-
-    /* @font-face {
-        font-family: 'Press Start 2p';
-      } */
-
-    body {
-        background-color: black;
-        font-size: 30pt;
-        font-family: 'Press Start 2p';
-    }
-
-    .start-btn {
-        text-align: center;
-        display: inline-block;
-        margin: 5px;
-        font-weight: bold;
-        padding: 10px 0 10px 10px;
-        background-color: lightgray;
-        text-shadow: -1px -1px black, 1px 1px white;
-        color: gray;
-        -webkit-border-radius: 7px;
-        -moz-border-radius: 7px;
-        -o-border-radius: 7px;
-        border-radius: 7px;
-        box-shadow: 0 .2em gray;
-        cursor: pointer;
-
-    }
-</style>
-
-<style>
-    .neonText {
-        color: #fff;
-        text-shadow:
-            0 0 7px #fff,
-            0 0 10px #fff,
-            0 0 21px #fff,
-            0 0 42px #bc13fe,
-            0 0 82px #bc13fe,
-            0 0 92px #bc13fe,
-            0 0 102px #bc13fe,
-            0 0 151px #bc13fe;
-    }
-
-    /* body {
-        font-size: 18px;
-        font-family: "Sacramento", sans-serif;
-        background-color: #010a01;
-        display: flex;
-        justify-content: center;
-        align-items: center;  
-      }   */
-
-    h1,
-    h2 {
-        text-align: center;
-        font-weight: 400;
-    }
-
-    h1 {
-        font-size: 6.2rem;
-        animation: pulsate 1.5s infinite alternate;
-        border: 0.2rem solid #fff;
-        border-radius: 2rem;
-        padding: 0.4em;
-        box-shadow: 0 0 .2rem #fff,
-            0 0 .2rem #fff,
-            0 0 2rem #bc13fe,
-            0 0 0.8rem #bc13fe,
-            0 0 2.8rem #bc13fe,
-            inset 0 0 1.3rem #bc13fe;
-    }
-
-    @keyframes pulsate {
-
-        100% {
-
-            text-shadow:
-                0 0 4px #fff,
-                0 0 11px #fff,
-                0 0 19px #fff,
-                0 0 40px #bc13fe,
-                0 0 80px #bc13fe,
-                0 0 90px #bc13fe,
-                0 0 100px #bc13fe,
-                0 0 150px #bc13fe;
-
-        }
-    }
-
-    .neonSign {
-        font-size: 3rem;
-        font-weight: 100;
-        color: hotviolet;
-        text-shadow:
-            0 0 10px #333,
-            0 0 15px #f0a,
-            0 0 20px purple;
-    }
-</style>
-<script src="js/script.js"></script>
-
-<body onload="set_last_task()">
-
-
-
-    <script>
-        function start_from_beining() {
-            document.getElementById("here").innerHTML = 1;
-            document.getElementById("scorehere").innerHTML = 0;
-            localStorage.setItem('current_task_num', 1);
-            localStorage.setItem('current_scores', 0);
-            localStorage.setItem('current_task_num', 1);
-            localStorage.setItem('current_scores', 0);
-            get_current_task();
-        }
-        function set_last_task() {
-            /// <!-- SECOND PAGE -->
-            const greetingValue = localStorage.getItem('last_task_num');
-            const last_score = localStorage.getItem('last_scores');
-            document.getElementById("here").innerHTML = greetingValue;
-            document.getElementById("scorehere").innerHTML = last_score;
-           
-            return greetingValue;
-        }
-
-        function get_current_task() {
-
-            task_num = document.getElementById("here").innerHTML;
-            score = document.getElementById("scorehere").innerHTML;
-
-            if (parseInt(task_num) == 1) {
-
-                localStorage.setItem('current_task_num', task_num);
-                localStorage.setItem('current_scores', score);
-                // alert(score)
-                // alert(task_num)
-                location.replace("Chapter1/index.html")
-            }
-            else if (parseInt(task_num) == 8) {
-                alert("congrats ....you are done with the quests. \n if you want start again click on start from beiinhg button in the dashboard")
-            }
-            else {
-                // alert(task_num);
-
-                localStorage.setItem('current_task_num', task_num);
-                localStorage.setItem('current_scores', score);
-                // alert(score)
-                //     alert(task_num)
-                location.replace("/quest3");
-            }
-
-
-        }
-    </script>
-    <script>
-        const image_input = document.querySelector("#image-input");
-
-        image_input.addEventListener("change", function () {
-            const reader = new FileReader();
-            reader.addEventListener("load", () => {
-                const uploaded_image = reader.result;
-                document.querySelector("#display-image").style.backgroundImage = `url(${uploaded_image})`;
-            });
-            reader.readAsDataURL(this.files[0]);
-        });
-    </script>
-    <script>
-        function handleImageUpload() {
-
-            var image = document.getElementById("upload").files[0];
-
-            var reader = new FileReader();
-            reader.onload = function (e) {
-                document.getElementById("display-image").src = e.target.result;
-            }
-            reader.readAsDataURL(image);
-
-        }
-    </script>
-
-    <div class="screen">
-        <img src="img/coins.gif"
-            style="width: 20px; height: 20px; margin-left:5px;display:inline-block;margin-right:4px;"><img>
-        <div id="scorehere" title="your scores"
-            style="font-family:'Fira Mono', monospace; font-size:20px;display:inline-block;margin-right:10px;">0</div>
-        <img src="img/quest.gif" style="width: 20px; height: 20px;margin-right:4px "><img>
-        <div id="here" title="your level"
-            style="font-family:'Fira Mono', monospace; font-size:20px; display:inline-block;margin-right:10px;">1</div>
-        <img src="img/tron_logo.png"
-            style=" margin-top:-70px;font-size:18px; align-content: center; display:inline-block;margin-left:36%;height:120px;width: 100px; vertical-align: middle;"><img>
-
-        <nav class="nav"
-            style="font-family:'Fira Mono', monospace; font-size:18px;display:inline-block;margin-right:10px;">
-            <input class="nav__trigger-input" type="checkbox" id="trigger" aria-label="open the navigation" />
-            <label class="nav__trigger-finger" for="trigger">
-                <span></span>
-            </label>
-            <ul class="nav__list">
-                <li class="nav__item">
-                    <a href="#hoi" class="nav__link">
-                        <span class="nav__text">
-                            Update Info
-                        </span>
-                    </a>
-                </li>
-                <li class="nav__item">
-                    <a href="#hoi" class="nav__link">
-                        <span class="nav__text" onclick="openAvatar()">
-                            Create avatar
-                        </span>
-                    </a>
-                </li>
-                <li class="nav__item">
-                    <a href="#hoi" class="nav__link">
-                        <span class="nav__text">
-                            About The App
-                        </span>
-                    </a>
-                    <input class="nav__submenu-trigger-input" type="checkbox" id="submenu-trigger" />
-                    <label class="nav__submenu-trigger-finger" for="submenu-trigger"></label>
-                    <ul class="nav__list-child">
-                        <li class="nav__item">
-                            <a href="#hoi" class="nav__link">
-                                <span class="nav__text">
-                                    References
-                                </span>
-                            </a>
-                        </li>
-                        <li class="nav__item">
-                            <a href="#hoi" class="nav__link">
-                                <span class="nav__text">
-                                    Creaters
-                                </span>
-                            </a>
-                        </li>
-                    </ul>
-                </li>
-                <li class="nav__item">
-                    <a href="/book.html" class="nav__link">
-                        <span class="nav__text">
-                            Book
-                        </span>
-                    </a>
-                </li>
-                <li class="nav__item">
-                    <a href="/logout" class="nav__link">
-                        <span class="nav__text">
-                            Log out
-                        </span>
-                    </a>
-                </li>
-            </ul>
-        </nav>
-
-        <script>
-            function openAvatar() {
-                var myWindow = window.open("index.html", "", "width=500,height=1000");
-            }
-        </script>
-
-        <div style="
-          margin-right:30px;  
-          border-radius: 25px;
-          border: 2px solid indigo;
-          padding: 20px; 
-          width: 100%;
-          height: 50px;">
-            <span class="neonText">DASHBOARD</span>
-            <div style="margin-right: 0px; margin-left: auto; float: right;">
-                <input id="upload" type="file" onChange="handleImageUpload()"
-                    style="margin-right: -50px; margin-left: auto; ">
-                <img id="display-image" src="img/avatar.png" style="margin-right: 20px; margin-left: auto;" />
-            </div>
+<%- include('partials/head', { title: 'Dashboard' }) %>
+<body>
+  <%- include('partials/header', { activePage: 'dashboard', isAuthed: true, brandHref: '/dashboard' }) %>
+
+  <main id="main-content" tabindex="-1" class="page-main container stack-lg">
+    <!-- Telemetry Header Strip -->
+    <div class="telemetry-strip" aria-label="Cadet telemetry">
+      <div class="avatar-chip">
+        <img
+          id="display-image"
+          src="/img/avatar.png"
+          alt="Cadet avatar"
+          class="avatar-chip__img"
+          width="44"
+          height="44"
+        >
+        <div class="stack-sm" style="gap: 0.1rem;">
+          <span class="text-sm" style="font-weight: 600;"><%= locals.user ? user : "Cadet" %></span>
+          <span class="text-sm text-muted">Active Session</span>
         </div>
+      </div>
 
-        <p style="text-align:right ;font-family:'Fira Mono', monospace; font-size:20px;">
-            <%= locals.user ? user : "User" %> is logged in!
-        </p>
+      <span class="telemetry-divider" aria-hidden="true"></span>
 
-       
-        <table style="width:100%">
-            <tr>
-                <td>
-                    <p style="font-family:'Fira Mono', monospace; font-size:20px;"> start form the beginning by clicking
-                        below</p>
-                </td>
-                <td>
-                    <p style="font-family:'Fira Mono', monospace; font-size:20px;"> resume your learning path by
-                        clicking below</p>
+      <div class="telemetry-item">
+        <span>Current Level</span>
+        <span class="telemetry-item__value tabular-nums" id="here">1</span>
+      </div>
 
-                </td>
-            </tr>
-            <tr>
-                <td>
-                    <span class='start-btn' onclick="start_from_beining();"
-                        style="width:30% ; height:100% ; align-items: center;">START</span>
-                </td>
-                <td>
-                    <span class='start-btn' onclick="get_current_task();"
-                        style="width:30% ; height:100% ; align-items: center;">RESUME</span>
-                </td>
-            </tr>
-        </table>
+      <span class="telemetry-divider" aria-hidden="true"></span>
 
+      <div class="telemetry-item">
+        <span>Total Score</span>
+        <span class="telemetry-item__value tabular-nums" id="scorehere">0</span>
+      </div>
+
+      <div style="margin-inline-start: auto;" class="btn-group">
+        <label for="upload" class="btn btn--outline btn--sm" style="cursor: pointer;">
+          Update Avatar
+          <input id="upload" type="file" accept="image/*" class="visually-hidden">
+        </label>
+        <button type="button" class="btn btn--outline btn--sm" data-open-dialog="about-dialog">About Tron</button>
+      </div>
     </div>
 
-    <style>
-        .video-game-button {
-            text-shadow: 1px 1px pink, -1px -1px grey;
-            line-height: 1.5em;
-            text-align: center;
-            display: inline-block;
-            width: 60px;
-            -webkit-border-radius: .75em;
-            -moz-border-radius: .75em;
-            -o-border-radius: .75em;
-            border-radius: .75em;
-            background-color: silver;
-            -webkit-box-shadow: 0 .2em grey;
-            -moz-box-shadow: 0 .2em grey;
-            -o-box-shadow: 0 .2em grey;
-            box-shadow: 0 .2em grey;
-            color: silver;
-            margin: 5px;
-            background-color: silver;
-            background-image: -o-linear-gradient(left top, pink 3%, silver 22%, grey 99%);
-            background-image: -moz-linear-gradient(left top, pink 3%, silver 22%, grey 99%);
-            background-image: -webkit-linear-gradient(left top, pink 3%, silver 22%, grey 99%);
-            background-image: linear-gradient(left top, pink 3%, silver 22%, grey 99%);
-            cursor: pointer;
-            padding-left: 5px;
-            bottom: 45px;
-            right: 55px;
-            position: fixed;
+    <div class="grid-2">
+      <!-- Primary Mission Control -->
+      <section class="panel stack-md" aria-labelledby="dashboard-heading">
+        <div class="panel__header">
+          <div>
+            <p class="eyebrow">Command Deck</p>
+            <h1 id="dashboard-heading" style="font-size: clamp(1.5rem, 2.5vw, 2rem);">Mission Control</h1>
+          </div>
+          <span id="status-badge" class="badge badge--primary">Ready</span>
+        </div>
 
-        }
-    </style>
-    <style>
-        #display-image {
-            vertical-align: middle;
-            width: 60px;
-            height: 60px;
-            border-radius: 50%;
-        }
-    </style>
-    <span class='video-game-button' onclick="openForm()"><img src="img/chatbot.gif"
-            style="height: 50px;width: 50px;"></img></span>
-    <script>
-        function openForm() {
-            var myWindow = window.open("chatbot.html", "", "width=500,height=1000");
+        <p class="lead">
+          Resume your active cyber-operations track or reset progress to replay from Chapter 1.
+        </p>
 
-        }
+        <div id="dashboard-alert" class="status-banner status-banner--success" role="status" hidden>
+          <strong>[COMPLETE]</strong>
+          <span>All 8 missions are complete. Click Start from Beginning to run a fresh scored playthrough.</span>
+        </div>
 
-        function closeForm() {
-            document.getElementById("myForm").style.display = "none";
-        }
-    </script>
+        <div class="btn-group">
+          <button type="button" id="btn-resume-mission" class="btn btn--primary">Resume Mission</button>
+          <button type="button" id="btn-start-beginning" class="btn btn--outline">Start from Beginning</button>
+        </div>
 
+        <div class="ledger mt-1">
+          <div class="ledger__row">
+            <span class="ledger__key">Field Manual</span>
+            <span class="ledger__val">
+              <a href="/book.html">Open Penetration Testing Outline</a>
+            </span>
+          </div>
+          <div class="ledger__row">
+            <span class="ledger__key">Hint Archive</span>
+            <span class="ledger__val">
+              <a href="/Hints/index.html">Browse Task 1–8 Hint Cards</a>
+            </span>
+          </div>
+          <div class="ledger__row">
+            <span class="ledger__key">Tactical AI</span>
+            <span class="ledger__val">
+              <button type="button" class="btn btn--ghost btn--sm" data-open-dialog="tronbot-dialog" style="padding-inline: 0;">
+                Ask TronBot for guidance
+              </button>
+            </span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8-Mission Curriculum Ledger -->
+      <section class="panel stack-md" aria-labelledby="track-heading">
+        <div class="panel__header">
+          <div>
+            <p class="eyebrow">Curriculum Path</p>
+            <h2 id="track-heading" style="font-size: 1.35rem;">8-Quest Operations Track</h2>
+          </div>
+          <span class="badge tabular-nums">08 Labs</span>
+        </div>
+
+        <ol class="mission-list" id="mission-list">
+          <li class="mission-row" data-task="1">
+            <span class="mission-row__index">01</span>
+            <div>
+              <a href="/quest" class="mission-row__title">Search Engines &amp; GHDB</a>
+              <span class="mission-row__sub">OSINT Dorking · boliviatravelsite.com</span>
+            </div>
+            <span class="badge" data-task-badge>Queued</span>
+          </li>
+          <li class="mission-row" data-task="2">
+            <span class="mission-row__index">02</span>
+            <div>
+              <a href="/quest2" class="mission-row__title">Mirroring &amp; Downloading</a>
+              <span class="mission-row__sub">httrack · Embedded PTY Terminal</span>
+            </div>
+            <span class="badge" data-task-badge>Queued</span>
+          </li>
+          <li class="mission-row" data-task="3">
+            <span class="mission-row__index">03</span>
+            <div>
+              <a href="/quest3" class="mission-row__title">Getting Emails</a>
+              <span class="mission-row__sub">theHarvester · Domain Enumeration</span>
+            </div>
+            <span class="badge" data-task-badge>Queued</span>
+          </li>
+          <li class="mission-row" data-task="4">
+            <span class="mission-row__index">04</span>
+            <div>
+              <a href="/quest4" class="mission-row__title">Ping Sweep</a>
+              <span class="mission-row__sub">ICMP Host Discovery</span>
+            </div>
+            <span class="badge" data-task-badge>Queued</span>
+          </li>
+          <li class="mission-row" data-task="5">
+            <span class="mission-row__index">05</span>
+            <div>
+              <a href="/quest5" class="mission-row__title">Port Scanning</a>
+              <span class="mission-row__sub">Nmap Service Discovery</span>
+            </div>
+            <span class="badge" data-task-badge>Queued</span>
+          </li>
+          <li class="mission-row" data-task="6">
+            <span class="mission-row__index">06</span>
+            <div>
+              <a href="/quest6" class="mission-row__title">Password Scanning</a>
+              <span class="mission-row__sub">John the Ripper · Hash Audit</span>
+            </div>
+            <span class="badge" data-task-badge>Queued</span>
+          </li>
+          <li class="mission-row" data-task="7">
+            <span class="mission-row__index">07</span>
+            <div>
+              <a href="/quest7" class="mission-row__title">Medusa Credential Audit</a>
+              <span class="mission-row__sub">Brute-force Enumeration</span>
+            </div>
+            <span class="badge" data-task-badge>Queued</span>
+          </li>
+          <li class="mission-row" data-task="8">
+            <span class="mission-row__index">08</span>
+            <div>
+              <a href="/quest8" class="mission-row__title">Counter-Intrusion Reset</a>
+              <span class="mission-row__sub">Medusa · Access Hardening</span>
+            </div>
+            <span class="badge" data-task-badge>Queued</span>
+          </li>
+        </ol>
+      </section>
+    </div>
+  </main>
+
+  <dialog id="about-dialog" class="modal" aria-labelledby="about-title" data-close-on-backdrop>
+    <div class="modal__inner">
+      <div class="modal__header">
+        <div>
+          <p class="eyebrow">CSIT321 · UOWD</p>
+          <h1 id="about-title" style="font-size: 1.35rem;">About Tron VLE</h1>
+        </div>
+        <form method="dialog">
+          <button type="submit" class="btn btn--outline btn--sm">Close</button>
+        </form>
+      </div>
+      <div class="modal__body stack-md">
+        <p class="lead" style="font-size: 0.95rem;">
+          Tron is an interactive virtual learning environment built to teach ethical hacking fundamentals through narrative Godot chapters and practical terminal labs.
+        </p>
+        <div class="ledger">
+          <div class="ledger__row">
+            <span class="ledger__key">Creators</span>
+            <span class="ledger__val">Team Nerd Herd (CSIT321 Capstone)</span>
+          </div>
+          <div class="ledger__row">
+            <span class="ledger__key">Chapters</span>
+            <span class="ledger__val">4 pre-compiled Godot WASM story modules</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <%- include('partials/tronbot-dialog') %>
+
+  <script>
+    (() => {
+      const taskRoutes = {
+        1: '/Chapter1/index.html',
+        2: '/quest2',
+        3: '/quest3',
+        4: '/Chapter2/index.html',
+        5: '/quest5',
+        6: '/Chapter3/index.html',
+        7: '/quest7',
+        8: '/quest8',
+      };
+
+      const levelEl = document.getElementById('here');
+      const scoreEl = document.getElementById('scorehere');
+      const alertEl = document.getElementById('dashboard-alert');
+      const statusBadge = document.getElementById('status-badge');
+      const resumeBtn = document.getElementById('btn-resume-mission');
+      const startBtn = document.getElementById('btn-start-beginning');
+      const uploadInput = document.getElementById('upload');
+      const avatarImg = document.getElementById('display-image');
+
+      const storedTask = parseInt(localStorage.getItem('last_task_num') || localStorage.getItem('current_task_num') || '1', 10);
+      const currentTask = Number.isNaN(storedTask) || storedTask < 1 ? 1 : storedTask;
+      const storedScore = parseInt(localStorage.getItem('current_scores') || localStorage.getItem('last_scores') || '0', 10) || 0;
+
+      if (levelEl) levelEl.textContent = String(Math.min(currentTask, 8));
+      if (scoreEl) scoreEl.textContent = String(storedScore);
+
+      const savedAvatar = localStorage.getItem('tron_avatar_dataurl');
+      if (savedAvatar && avatarImg) avatarImg.src = savedAvatar;
+
+      document.querySelectorAll('#mission-list .mission-row').forEach((row) => {
+        const num = parseInt(row.dataset.task || '0', 10);
+        const badge = row.querySelector('[data-task-badge]');
+        if (currentTask > 8 || (currentTask === 8 && localStorage.getItem('last_task_num') === '9')) {
+          if (badge) {
+            badge.className = 'badge badge--success';
+            badge.textContent = 'Done';
+          }
+        } else if (num < currentTask) {
+          if (badge) {
+            badge.className = 'badge badge--success';
+            badge.textContent = 'Done';
+          }
+        } else if (num === currentTask) {
+          row.classList.add('mission-row--active');
+          if (badge) {
+            badge.className = 'badge badge--primary';
+            badge.textContent = 'Active';
+          }
+        }
+      });
+
+      if (currentTask > 8) {
+        if (alertEl) alertEl.hidden = false;
+        if (statusBadge) {
+          statusBadge.className = 'badge badge--success';
+          statusBadge.textContent = 'Completed';
+        }
+      }
+
+      if (startBtn) {
+        startBtn.addEventListener('click', () => {
+          localStorage.setItem('current_task_num', '1');
+          localStorage.setItem('last_task_num', '1');
+          localStorage.setItem('current_scores', '0');
+          localStorage.setItem('last_scores', '0');
+          window.tronUI?.playTone('click');
+          window.location.assign('/Chapter1/index.html');
+        });
+      }
+
+      if (resumeBtn) {
+        resumeBtn.addEventListener('click', () => {
+          window.tronUI?.playTone('click');
+          if (currentTask > 8) {
+            if (alertEl) alertEl.hidden = false;
+            return;
+          }
+          localStorage.setItem('current_task_num', String(currentTask));
+          localStorage.setItem('current_scores', String(storedScore));
+          window.location.assign(taskRoutes[currentTask] || '/quest');
+        });
+      }
+
+      if (uploadInput && avatarImg) {
+        uploadInput.addEventListener('change', () => {
+          const file = uploadInput.files?.[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = (e) => {
+            const url = String(e.target?.result || '');
+            if (url) {
+              avatarImg.src = url;
+              try {
+                localStorage.setItem('tron_avatar_dataurl', url);
+              } catch (_) {
+                // Ignore quota exceeded for large images
+              }
+            }
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+    })();
+  </script>
 </body>
-
 </html>

@@ -1,130 +1,240 @@
-<!DOCTYPE html>
-<html lang="en">
-
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Create an Account</title>
-  <link href="https://fonts.googleapis.com/css?family=Roboto|Sriracha&display=swap" rel="stylesheet">
-  <script src="https://cdn.tailwindcss.com"></script>
-</head>
-
+<%- include('partials/head', { title: 'Register Cadet' }) %>
 <body>
-  <section class="text-gray-400 bg-gray-900 body-font">
-    <h1 class="title-font sm:text-4xl text-3xl mb-4 font-medium text-white">Join the Tron community</h1>
-    <p class="leading-relaxed text-base text-center">Create An Account</p>
-    <form action="/createUser" method="POST" class="flex flex-col text-center w-full mb-12">
-      <fieldset class="container px-5 py-24 mx-auto">
-        <legend>Required fields are followed by <abbr title="required">*</abbr>.</legend>
-        <!-- <label for="user" class="leading-7 text-sm text-gray-400">Student Id*</label><br>
-        <input type="text" name="user" id="user" placeholder="Enter your student id"
-          class="placeholder:text-red-500 w-full bg-gray-800 bg-opacity-40 rounded border border-gray-700 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-900 focus:bg-transparent text-base outline-none text-gray-100 py-1 px-3 leading-8 transition-colors duration-200 ease-in-out"
-          required><br> -->
-        <label for='stdid' class="leading-7 text-sm text-gray-400">Student id*</label>
-        <input type='text' id='stdid' name='student id' placeholder='Enter your university student id'
-          title='please enter number only' required='required'
-          class="placeholder:text-red-500 w-full bg-gray-800 bg-opacity-40 rounded border border-gray-700 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-900 focus:bg-transparent text-base outline-none text-gray-100 py-1 px-3 leading-8 transition-colors duration-200 ease-in-out"
-          required><br>
+  <%- include('partials/header', { activePage: 'register', isAuthed: false, brandHref: '/' }) %>
 
-        <label for='stdid' class="block mb-2 text-sm font-medium text-gray-400">Choose your university from below*</label>
-        <select name='uni' id='singleSelectTextDDJS' class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5" onchange='singleSelectChangeText()'
-          placeholder='open to choose your university' required>
-          <option> open to choose your university</option>
-          <option value='ADU'> Al Dar University College </option>
-          <option value='AFU'> Al Falah University </option>
-          <option value='AGU'> Al Ghurair University </option>
-          <option value='AIMS'> Allied Institute of Management Studies (AIMS), Dubai </option>
-          <option value='ACD'> American College of Dubai </option>
-          <option value='AUD'> American University in Dubai </option>
-          <option value='AUE'> American University in the Emirates </option>
-          <option value='AMITY'> Amity University Dubai </option>
-          <option value='AEI'> Atlas Educational Institute – Karama, Dubai Campus </option>
-          <option value='BUC'> Biotechnology University College, Dubai </option>
-          <option value='BITSD'> Birla Institute of Technology & Science, Pilani – Dubai </option>
-          <option value='BOL'> Brentwood Open Learning College </option>
-          <option value='BUD'> British University in Dubai </option>
-          <option value='CUD'> Canadian University Of Dubai </option>
-          <option value='CDC'> Capital Dubai Campus </option>
-          <option value='CBS'> Cass Business School </option>
-          <option value='DMC'> Dubai Medical College for Girls </option>
-          <option value='DDM'> Dubai School of Dental Medicine </option>
-          <option value='DSG'> Dubai School of Government </option>
-          <option value='DUC'> Dubai University College </option>
-          <option value='EAH'> The Emirates Academy of Hospitality Management </option>
-          <option value='EAU'> Emirates Aviation University (formerly Emirates Aviation College) </option>
-          <option value='ECM'> Emirates College for Management & Information Technology </option>
-          <option value='EBF'> Emirates Institute for Banking and Financial Studies (EIBFS) – Dubai branch </option>
-          <option value='EUC'> European University College (formerly Nicolas & Asp University College) </option>
-          <option value='HBM'> Hamdan Bin Mohammed e-University </option>
-          <option value='HW'> Heriot-Watt University Dubai </option>
-          <option value='HIB'> Hult International Business School </option>
-          <option value='IIM'> IIM Indore </option>
-          <option value='IMT'> Institute of Management Technology, Dubai </option>
-          <option value='IHC'> International Horizons College – Dubai </option>
-          <option value='IASC'> Islamic & Arabic Studies College Dubai </option>
-          <option value='IAU'> Islamic Azad University, Dubai </option>
-          <option value='JU'> Jumeira University </option>
-          <option value='LHR'> London Human Resources Institute, Dubai Centre, Knowledge Village </option>
-          <option value='MGU'> Mahatma Gandhi University </option>
-          <option value='MAP'> Make-Up Atelier Paris school in Dubai </option>
-          <option value='MUB'> Manchester University Business School </option>
-          <option value='MANI'> Manipal University </option>
-          <option value='MSU'> Middlesex University– Dubai Campus </option>
-          <option value='MODUL'> MODUL University Dubai– Dubai Campus of MODUL University Vienna </option>
-          <option value='MURDOCH'> Murdoch University Dubai </option>
-          <option value='RIT'> Rochester Institute of Technology – Dubai (RIT Dubai) </option>
-          <option value='SPJ'> S P Jain School of Global Management– Dubai </option>
-          <option value='SAE'> SAE Institute </option>
-          <option value='SBU'> Shahid Beheshti University, Dubai </option>
-          <option value='SZAB'> Shaheed Zulfikar Ali Bhutto Institute of Science and Technology(SZABIST) </option>
-          <option value='SUC'> Skyline University College </option>
-          <option value='SUD'> Synergy University Dubai Campus </option>
-          <option value='UEI'> Universal Empire Institute of Medical Sciences </option>
-          <option value='UAD'> University of Atlanta Dubai </option>
-          <option value='UOD'> University of Dubai </option>
-          <option value='UMS'> University of Modern Sciences </option>
-          <option value='USB'> University of Strathclyde Business School – Dubai Campus </option>
-          <option value='UOW'> University of Waterloo </option>
-          <option value='UOWD'> University of Wollongong in Dubai </option>
-          <option value='WINGS'> Wings University </option>
-        </select><br>
-        <label for="user" class="leading-7 text-sm text-gray-400"> your username for this website will be </label>
-        <input type="text" name="user" id="user" placeholder='get your username based on option select' readonly
-          class="placeholder:text-red-500 w-full bg-gray-800 bg-opacity-40 rounded border border-gray-700 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-900 focus:bg-transparent text-base outline-none text-gray-100 py-1 px-3 leading-8 transition-colors duration-200 ease-in-out"
-          required><br>
-        <script>
-          function singleSelectChangeText() {
-            //Getting Value
-            var selObj = document.getElementById('singleSelectTextDDJS');
-            var selValue = selObj.options[selObj.selectedIndex].value;
-            var stdid = document.getElementById('stdid').value;
-            var userid = selValue + stdid;
-            //Setting Value
-            document.getElementById('user').value = userid;
-          }     
-        </script>
-        <label for="password" class="leading-7 text-sm text-gray-400">Password*</label><br>
-        <input type="password" name="password" id="password" placeholder="Enter your password"
-          class="placeholder:text-red-500 w-full bg-gray-800 bg-opacity-40 rounded border border-gray-700 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-900 focus:bg-transparent text-base outline-none text-gray-100 py-1 px-3 leading-8 transition-colors duration-200 ease-in-out"
-          required><br>
-        <label for="name" class="leading-7 text-sm text-gray-400">Full Name*</label><br>
-        <input type="text" name="name" id="name" placeholder="Enter your name"
-          class=" placeholder:text-red-500 w-full bg-gray-800 bg-opacity-40 rounded border border-gray-700 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-900 focus:bg-transparent text-base outline-none text-gray-100 py-1 px-3 leading-8 transition-colors duration-200 ease-in-out"
-          required><br>
-        <label for="email" class="leading-7 text-sm text-gray-400">University Email*</label> <br>
-        <input type="email" name="email" id="email" placeholder="Enter your University email"
-          class="placeholder:text-red-500 w-full bg-gray-800 bg-opacity-40 rounded border border-gray-700 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-900 focus:bg-transparent text-base outline-none text-gray-100 py-1 px-3 leading-8 transition-colors duration-200 ease-in-out"
-          required><br><br>
-        <input type="checkbox" id="agree" checked required>
-        <label for="agree">Agreed to terms and conditions</label><br><br>
-        <input
-          class="flex mx-auto mt-16 text-white bg-purple-500 border-0 py-2 px-8 focus:outline-none hover:bg-purple-600 rounded text-lg"
-          type="submit" value="Create An Account"><br>
-        <a class="flex mx-auto mt-16 text-white bg-purple-500 border-0 py-2 px-8 focus:outline-none hover:bg-purple-600 rounded text-lg"
-          href="/login">Already registered? Login</a>
-      </fieldset>
-    </form>
-  </section>
+  <main id="main-content" tabindex="-1" class="page-main page-main--centered container">
+    <section class="panel stack-lg" style="width: min(620px, 100%);" aria-labelledby="register-heading">
+      <div>
+        <p class="eyebrow">Cadet Enrollment</p>
+        <h1 id="register-heading" style="font-size: 1.75rem;">Join the Tron Grid</h1>
+        <p class="text-sm text-muted mt-1">
+          Create your account. Your login username is generated automatically from your university code and student ID.
+        </p>
+      </div>
+
+      <form action="/createUser" method="POST" class="form-stack">
+        <fieldset class="form-fieldset form-stack">
+          <legend>Required fields marked *</legend>
+
+          <div class="field">
+            <label for="stdid" class="field__label">Student ID *</label>
+            <span id="stdid-hint" class="field__hint">Numeric university ID used to build your cadet handle</span>
+            <input
+              type="text"
+              id="stdid"
+              name="student_id"
+              class="field__control"
+              inputmode="numeric"
+              pattern="[0-9]+"
+              placeholder="e.g., 7012345"
+              aria-describedby="stdid-hint"
+              data-error="stdid-error"
+              required
+            >
+            <div id="stdid-error" class="error-msg">
+              <span aria-hidden="true">[!]</span>
+              <span>Enter digits only for your university student ID.</span>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="singleSelectTextDDJS" class="field__label">University *</label>
+            <select
+              name="uni"
+              id="singleSelectTextDDJS"
+              class="field__control"
+              data-error="uni-error"
+              required
+            >
+              <option value="">Choose your university</option>
+              <option value="ADU">Al Dar University College</option>
+              <option value="AFU">Al Falah University</option>
+              <option value="AGU">Al Ghurair University</option>
+              <option value="AIMS">Allied Institute of Management Studies (AIMS), Dubai</option>
+              <option value="ACD">American College of Dubai</option>
+              <option value="AUD">American University in Dubai</option>
+              <option value="AUE">American University in the Emirates</option>
+              <option value="AMITY">Amity University Dubai</option>
+              <option value="AEI">Atlas Educational Institute – Karama, Dubai Campus</option>
+              <option value="BUC">Biotechnology University College, Dubai</option>
+              <option value="BITSD">Birla Institute of Technology &amp; Science, Pilani – Dubai</option>
+              <option value="BOL">Brentwood Open Learning College</option>
+              <option value="BUD">British University in Dubai</option>
+              <option value="CUD">Canadian University Of Dubai</option>
+              <option value="CDC">Capital Dubai Campus</option>
+              <option value="CBS">Cass Business School</option>
+              <option value="DMC">Dubai Medical College for Girls</option>
+              <option value="DDM">Dubai School of Dental Medicine</option>
+              <option value="DSG">Dubai School of Government</option>
+              <option value="DUC">Dubai University College</option>
+              <option value="EAH">The Emirates Academy of Hospitality Management</option>
+              <option value="EAU">Emirates Aviation University</option>
+              <option value="ECM">Emirates College for Management &amp; Information Technology</option>
+              <option value="EBF">Emirates Institute for Banking and Financial Studies (EIBFS)</option>
+              <option value="EUC">European University College</option>
+              <option value="HBM">Hamdan Bin Mohammed e-University</option>
+              <option value="HW">Heriot-Watt University Dubai</option>
+              <option value="HIB">Hult International Business School</option>
+              <option value="IIM">IIM Indore</option>
+              <option value="IMT">Institute of Management Technology, Dubai</option>
+              <option value="IHC">International Horizons College – Dubai</option>
+              <option value="IASC">Islamic &amp; Arabic Studies College Dubai</option>
+              <option value="IAU">Islamic Azad University, Dubai</option>
+              <option value="JU">Jumeira University</option>
+              <option value="LHR">London Human Resources Institute, Dubai</option>
+              <option value="MGU">Mahatma Gandhi University</option>
+              <option value="MAP">Make-Up Atelier Paris School in Dubai</option>
+              <option value="MUB">Manchester University Business School</option>
+              <option value="MANI">Manipal University</option>
+              <option value="MSU">Middlesex University – Dubai Campus</option>
+              <option value="MODUL">MODUL University Dubai</option>
+              <option value="MURDOCH">Murdoch University Dubai</option>
+              <option value="RIT">Rochester Institute of Technology – Dubai</option>
+              <option value="SPJ">S P Jain School of Global Management – Dubai</option>
+              <option value="SAE">SAE Institute</option>
+              <option value="SBU">Shahid Beheshti University, Dubai</option>
+              <option value="SZAB">SZABIST Dubai</option>
+              <option value="SUC">Skyline University College</option>
+              <option value="SUD">Synergy University Dubai Campus</option>
+              <option value="UEI">Universal Empire Institute of Medical Sciences</option>
+              <option value="UAD">University of Atlanta Dubai</option>
+              <option value="UOD">University of Dubai</option>
+              <option value="UMS">University of Modern Sciences</option>
+              <option value="USB">University of Strathclyde Business School – Dubai</option>
+              <option value="UOW">University of Waterloo</option>
+              <option value="UOWD">University of Wollongong in Dubai</option>
+              <option value="WINGS">Wings University</option>
+            </select>
+            <div id="uni-error" class="error-msg">
+              <span aria-hidden="true">[!]</span>
+              <span>Select a university from the list.</span>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="user" class="field__label">Assigned Username</label>
+            <span id="generated-user-hint" class="field__hint">Generated automatically from University + Student ID</span>
+            <input
+              type="text"
+              name="user"
+              id="user"
+              class="field__control"
+              placeholder="Select university and enter ID"
+              autocomplete="username"
+              aria-describedby="generated-user-hint"
+              readonly
+              required
+            >
+          </div>
+
+          <div class="field">
+            <div class="row-between">
+              <label for="password" class="field__label">Password *</label>
+              <button
+                type="button"
+                class="btn btn--ghost btn--sm"
+                data-toggle-password="password"
+                aria-pressed="false"
+                style="min-block-size: 28px; padding: 0.15rem 0.5rem;"
+              >
+                Show
+              </button>
+            </div>
+            <span id="pwd-hint" class="field__hint">Minimum 6 characters recommended</span>
+            <input
+              type="password"
+              name="password"
+              id="password"
+              class="field__control"
+              minlength="6"
+              placeholder="Create a password"
+              autocomplete="new-password"
+              aria-describedby="pwd-hint"
+              data-error="pwd-error"
+              required
+            >
+            <div id="pwd-error" class="error-msg">
+              <span aria-hidden="true">[!]</span>
+              <span>Password must be at least 6 characters.</span>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="name" class="field__label">Full Name *</label>
+            <input
+              type="text"
+              name="name"
+              id="name"
+              class="field__control"
+              placeholder="Enter your full name"
+              autocomplete="name"
+              data-error="name-error"
+              required
+            >
+            <div id="name-error" class="error-msg">
+              <span aria-hidden="true">[!]</span>
+              <span>Enter your full name.</span>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="email" class="field__label">University Email *</label>
+            <span id="email-hint" class="field__hint">Format: name@university.edu</span>
+            <input
+              type="email"
+              name="email"
+              id="email"
+              class="field__control"
+              placeholder="you@university.edu"
+              autocomplete="email"
+              inputmode="email"
+              autocorrect="off"
+              autocapitalize="none"
+              spellcheck="false"
+              aria-describedby="email-hint"
+              data-error="email-error"
+              required
+            >
+            <div id="email-error" class="error-msg">
+              <span aria-hidden="true">[!]</span>
+              <span>Enter a valid university email address.</span>
+            </div>
+          </div>
+
+          <label class="checkbox-row text-sm" for="agree">
+            <input type="checkbox" id="agree" checked required>
+            <span>I agree to the ethical training terms and lab usage rules.</span>
+          </label>
+        </fieldset>
+
+        <div class="btn-group">
+          <button type="submit" class="btn btn--primary" style="flex: 1 1 auto;">Create Cadet Account</button>
+        </div>
+      </form>
+
+      <div class="row-between text-sm text-muted" style="padding-block-start: 1rem; border-block-start: 1px solid var(--border);">
+        <span>Already registered?</span>
+        <a href="/login">Sign in</a>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      const selObj = document.getElementById('singleSelectTextDDJS');
+      const stdInput = document.getElementById('stdid');
+      const userField = document.getElementById('user');
+      if (!selObj || !stdInput || !userField) return;
+
+      const syncUsername = () => {
+        const uni = selObj.value.trim();
+        const id = stdInput.value.trim();
+        userField.value = uni && id ? `${uni}${id}` : '';
+      };
+
+      selObj.addEventListener('change', syncUsername);
+      stdInput.addEventListener('input', syncUsername);
+    })();
+  </script>
 </body>
-
 </html>

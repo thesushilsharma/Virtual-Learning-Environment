@@ -1,0 +1,387 @@
+/* ==========================================================================
+   Tron VLE — Shared UI Utilities (OKLCH Converter, ARIA Validation, Dialogs, SFX)
+   ========================================================================== */
+
+(() => {
+  'use strict';
+
+  // --- 1. OKLCH -> Oklab -> Linear sRGB -> Gamma sRGB (#hex) ---
+  function oklchToHex(oklchStr) {
+    if (!oklchStr) return '#00d2e6';
+    const match = oklchStr.trim().match(/oklch\(\s*([\d.]+%?)\s+([\d.]+)\s+([\d.]+)(?:deg)?(?:\s*\/\s*[\d.]+%?)?\s*\)/i);
+    if (!match) return '#00d2e6';
+
+    let L = parseFloat(match[1]);
+    if (match[1].endsWith('%')) L /= 100;
+    const C = parseFloat(match[2]);
+    const hRad = (parseFloat(match[3]) * Math.PI) / 180;
+
+    const a = C * Math.cos(hRad);
+    const b = C * Math.sin(hRad);
+
+    const l_ = L + 0.3963377774 * a + 0.2158037573 * b;
+    const m_ = L - 0.1055613458 * a - 0.0638541728 * b;
+    const s_ = L - 0.0894841775 * a - 1.2914855480 * b;
+
+    const l = l_ * l_ * l_;
+    const m = m_ * m_ * m_;
+    const s = s_ * s_ * s_;
+
+    const rLin = +4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s;
+    const gLin = -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s;
+    const bLin = -0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s;
+
+    const toSrgb = (c) => {
+      const clamped = Math.max(0, Math.min(1, c));
+      const gamma = clamped <= 0.0031308
+        ? 12.92 * clamped
+        : 1.055 * Math.pow(clamped, 1 / 2.4) - 0.055;
+      return Math.round(gamma * 255).toString(16).padStart(2, '0');
+    };
+
+    return `#${toSrgb(rLin)}${toSrgb(gLin)}${toSrgb(bLin)}`;
+  }
+
+  function readTokenHex(tokenName, fallbackHex = '#10151c') {
+    const val = getComputedStyle(document.documentElement).getPropertyValue(tokenName).trim();
+    if (!val) return fallbackHex;
+    if (val.startsWith('oklch(')) return oklchToHex(val);
+    return fallbackHex;
+  }
+
+  // --- 2. Lightweight Web Audio SFX with Persistent Mute ---
+  const SFX_KEY = 'tron_sfx_muted';
+  let audioCtx = null;
+
+  function isMuted() {
+    return localStorage.getItem(SFX_KEY) === 'true';
+  }
+
+  function setMuted(muted) {
+    localStorage.setItem(SFX_KEY, muted ? 'true' : 'false');
+    document.querySelectorAll('[data-sfx-toggle]').forEach((btn) => {
+      btn.setAttribute('aria-pressed', muted ? 'true' : 'false');
+      const labelEl = btn.querySelector('[data-sfx-label]');
+      if (labelEl) labelEl.textContent = muted ? 'Audio Off' : 'Audio On';
+    });
+  }
+
+  function playTone(kind = 'click') {
+    if (isMuted()) return;
+    const AudioContextCtor = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextCtor) return;
+    try {
+      if (!audioCtx) audioCtx = new AudioContextCtor();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      if (kind === 'success') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(520, now);
+        osc.frequency.exponentialRampToValueAtTime(780, now + 0.11);
+        gain.gain.setValueAtTime(0.06, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+        osc.start(now);
+        osc.stop(now + 0.19);
+      } else if (kind === 'error') {
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(210, now);
+        osc.frequency.linearRampToValueAtTime(150, now + 0.14);
+        gain.gain.setValueAtTime(0.045, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+        osc.start(now);
+        osc.stop(now + 0.17);
+      } else {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(440, now);
+        gain.gain.setValueAtTime(0.03, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+        osc.start(now);
+        osc.stop(now + 0.06);
+      }
+    } catch (_) {
+      // Ignore audio autoplay blocks gracefully
+    }
+  }
+
+  // --- 3. Accessible Form Validation Sync (:user-invalid + aria-invalid) ---
+  function initFormValidationSync() {
+    const supportsUserInvalid = CSS.supports('selector(:user-invalid)');
+    const flagged = new WeakSet();
+    const announced = new WeakSet();
+    const dirtyState = new WeakMap();
+
+    const announcer = document.createElement('div');
+    announcer.setAttribute('aria-live', 'polite');
+    announcer.className = 'visually-hidden';
+    document.body.append(announcer);
+
+    let announceTimer = null;
+    let announcedField = null;
+
+    const linkError = (el, shown) => {
+      const errorId = el.dataset.error;
+      if (!errorId) return;
+      const ids = (el.getAttribute('aria-describedby') || '')
+        .split(/\s+/)
+        .filter((id) => id && id !== errorId);
+      if (shown) ids.push(errorId);
+      if (ids.length) el.setAttribute('aria-describedby', ids.join(' '));
+      else el.removeAttribute('aria-describedby');
+    };
+
+    const spokenText = (node) => {
+      const copy = node.cloneNode(true);
+      copy.querySelectorAll('[aria-hidden="true"]').forEach((n) => n.remove());
+      return copy.textContent.replace(/\s+/g, ' ').trim();
+    };
+
+    const announceError = (el) => {
+      const error = document.getElementById(el.dataset.error);
+      if (!error) return;
+      const label = el.labels?.[0] ? `${spokenText(el.labels[0])}: ` : '';
+      clearTimeout(announceTimer);
+      announcer.textContent = '';
+      announcedField = el;
+      announceTimer = setTimeout(() => {
+        announcer.textContent = label + spokenText(error);
+      }, 400);
+    };
+
+    const syncField = (el, shouldAnnounce = false, forceFallbackCheck = false) => {
+      if (!el.matches?.('input, select, textarea')) return;
+      let isInvalid = false;
+      if (supportsUserInvalid) {
+        isInvalid = el.matches(':user-invalid');
+      } else if (forceFallbackCheck) {
+        isInvalid = !el.validity.valid;
+        el.classList.toggle('user-invalid-fallback', isInvalid);
+        el.classList.toggle('user-valid-fallback', !isInvalid);
+      }
+
+      if (isInvalid) {
+        if (shouldAnnounce && !announced.has(el)) {
+          announceError(el);
+          announced.add(el);
+        }
+        el.setAttribute('aria-invalid', 'true');
+        linkError(el, true);
+        flagged.add(el);
+      } else if (flagged.has(el) || el.getAttribute('aria-invalid') !== 'true') {
+        el.setAttribute('aria-invalid', 'false');
+        linkError(el, false);
+        flagged.delete(el);
+        announced.delete(el);
+        if (announcedField === el) {
+          clearTimeout(announceTimer);
+          announcer.textContent = '';
+        }
+      }
+    };
+
+    document.querySelectorAll('input, select, textarea').forEach((el) => {
+      if (!el.hasAttribute('aria-invalid')) el.setAttribute('aria-invalid', 'false');
+    });
+
+    document.addEventListener('blur', (e) => {
+      const target = e.target;
+      if (!target.matches?.('input, select, textarea')) return;
+      const state = dirtyState.get(target) || { touched: false, blurred: false };
+      state.blurred = true;
+      dirtyState.set(target, state);
+      syncField(target, true, !supportsUserInvalid && state.touched);
+    }, true);
+
+    document.addEventListener('input', (e) => {
+      const target = e.target;
+      if (!target.matches?.('input, select, textarea')) return;
+      const state = dirtyState.get(target) || { touched: false, blurred: false };
+      state.touched = true;
+      dirtyState.set(target, state);
+      if (target.hasAttribute('aria-invalid')) {
+        syncField(target, false, !supportsUserInvalid && state.blurred);
+      }
+    });
+
+    document.addEventListener('change', (e) => {
+      const target = e.target;
+      if (!target.matches?.('input, select, textarea')) return;
+      const state = dirtyState.get(target) || { touched: false, blurred: false };
+      state.touched = true;
+      state.blurred = true;
+      dirtyState.set(target, state);
+      syncField(target, true, !supportsUserInvalid);
+    }, true);
+
+    document.addEventListener('invalid', (e) => {
+      const target = e.target;
+      announced.add(target);
+      syncField(target, false, true);
+    }, true);
+
+    document.addEventListener('reset', (e) => {
+      setTimeout(() => {
+        if (!e.target.elements) return;
+        for (const el of e.target.elements) {
+          dirtyState.delete(el);
+          el.classList.remove('user-invalid-fallback', 'user-valid-fallback');
+          syncField(el, false, false);
+        }
+      });
+    }, true);
+  }
+
+  // --- 4. Native <dialog> Modals & Light-Dismiss Fallback ---
+  function initDialogs() {
+    document.querySelectorAll('[data-open-dialog]').forEach((trigger) => {
+      trigger.addEventListener('click', () => {
+        const dialogId = trigger.getAttribute('data-open-dialog');
+        const dialog = document.getElementById(dialogId);
+        if (dialog && typeof dialog.showModal === 'function') {
+          dialog.showModal();
+          playTone('click');
+        }
+      });
+    });
+
+    document.querySelectorAll('dialog[data-close-on-backdrop]').forEach((dialog) => {
+      if ('closedBy' in HTMLDialogElement.prototype) {
+        dialog.setAttribute('closedby', 'any');
+      } else {
+        const outside = (e) => {
+          const r = dialog.getBoundingClientRect();
+          return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+        };
+        let pressedOutside = false;
+        dialog.addEventListener('pointerdown', (e) => { pressedOutside = outside(e); });
+        dialog.addEventListener('pointerup', (e) => {
+          if (pressedOutside && outside(e)) dialog.close();
+        });
+      }
+    });
+  }
+
+  // --- 5. Password Visibility Toggle ---
+  function initPasswordToggles() {
+    document.querySelectorAll('[data-toggle-password]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const inputId = btn.getAttribute('data-toggle-password');
+        const input = document.getElementById(inputId);
+        if (!input) return;
+        const showing = input.type === 'text';
+        input.type = showing ? 'password' : 'text';
+        btn.setAttribute('aria-pressed', showing ? 'false' : 'true');
+        btn.textContent = showing ? 'Show' : 'Hide';
+      });
+    });
+  }
+
+  // --- 6. TronBot Inline Knowledge Engine ---
+  function getTronBotReply(rawInput) {
+    const q = rawInput.trim().toLowerCase();
+    if (!q) return 'Enter a question about ethical hacking, quests, timer rules, or navigation.';
+    if (q === 'hi' || q === 'hello') return 'Hello, recruit. Ask about any quest objective, tools (GHDB, httrack, theHarvester, ping, nmap, John the Ripper, Medusa), or the mission timer.';
+    if (q.includes('timer') || q.includes('score') || q.includes('points')) {
+      return 'Each quest runs a 3-minute timer. Completing a task on time awards +10 points; completing after expiry awards +5 points (with a 5-point timeout deduction).';
+    }
+    if (q.includes('task 1') || q.includes('quest 1') || q.includes('dork') || q.includes('bolivia')) {
+      return 'Quest 1 uses Google Dorking (GHDB) on boliviatravelsite.com to locate Mitch Lippmann’s confirmation number.';
+    }
+    if (q.includes('task 2') || q.includes('quest 2') || q.includes('httrack') || q.includes('mirror')) {
+      return 'Quest 2 focuses on site mirroring using httrack inside the interactive terminal workspace.';
+    }
+    if (q.includes('task 3') || q.includes('quest 3') || q.includes('harvester') || q.includes('email')) {
+      return 'Quest 3 uses theHarvester to enumerate email addresses from www.amazon.ae.';
+    }
+    if (q.includes('task 4') || q.includes('quest 4') || q.includes('ping')) {
+      return 'Quest 4 performs a ping sweep against 190.2.131.205 and 19.2.11.5 to verify host reachability.';
+    }
+    if (q.includes('task 5') || q.includes('quest 5') || q.includes('port') || q.includes('nmap')) {
+      return 'Quest 5 uses port scanning (e.g. nmap) on the active host to identify open services.';
+    }
+    if (q.includes('task 6') || q.includes('quest 6') || q.includes('john') || q.includes('hash')) {
+      return 'Quest 6 cracks the captured password hash using John the Ripper to recover the plaintext credential.';
+    }
+    if (q.includes('task 7') || q.includes('quest 7') || q.includes('task 8') || q.includes('quest 8') || q.includes('medusa')) {
+      return 'Quests 7 and 8 use Medusa for credential testing and post-access password reset analysis.';
+    }
+    if (q.includes('penetration') || q.includes('cybersecurity') || q.includes('ethical hacking')) {
+      return 'Penetration testing is an authorized simulated cyberattack used to evaluate system defenses and discover remediable weaknesses.';
+    }
+    if (q.includes('book') || q.includes('manual') || q.includes('outline')) {
+      return 'Open the Field Manual from the top bar to review reconnaissance, scanning, and password auditing concepts.';
+    }
+    if (q.includes('hint')) {
+      return 'Use the Mission Hints button in your quest panel or visit /Hints/index.html for step-by-step guidance.';
+    }
+    if (q.includes('story') || q.includes('plot') || q.includes('trainer') || q.includes('recruiter')) {
+      return 'Set on Terra-01, you train under the Recruiter and Trainer to master reconnaissance, network scanning, and credential auditing.';
+    }
+    return 'I can help with quests 1–8, tools (GHDB, httrack, theHarvester, nmap, John, Medusa), timer scoring, or the Field Manual.';
+  }
+
+  function initTronBotPanel() {
+    const form = document.getElementById('tronbot-form');
+    const input = document.getElementById('tronbot-input');
+    const feed = document.getElementById('tronbot-feed');
+    const speakCheck = document.getElementById('tronbot-voice');
+    if (!form || !input || !feed) return;
+
+    const appendMsg = (role, text) => {
+      const item = document.createElement('div');
+      item.className = `chat-msg ${role === 'user' ? 'chat-msg--user' : 'chat-msg--bot'}`;
+      const prefix = document.createElement('strong');
+      prefix.textContent = role === 'user' ? 'You: ' : 'TronBot: ';
+      const body = document.createElement('span');
+      body.textContent = text;
+      item.append(prefix, body);
+      feed.appendChild(item);
+      feed.scrollTop = feed.scrollHeight;
+    };
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const text = input.value.trim();
+      if (!text) return;
+      appendMsg('user', text);
+      input.value = '';
+      const reply = getTronBotReply(text);
+      appendMsg('bot', reply);
+      if (speakCheck?.checked && 'speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        window.speechSynthesis.speak(new SpeechSynthesisUtterance(reply));
+      }
+    });
+  }
+
+  function initSfxToggles() {
+    setMuted(isMuted());
+    document.querySelectorAll('[data-sfx-toggle]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const next = !isMuted();
+        setMuted(next);
+        if (!next) playTone('click');
+      });
+    });
+  }
+
+  window.tronUI = {
+    oklchToHex,
+    readTokenHex,
+    playTone,
+    getTronBotReply,
+  };
+
+  document.addEventListener('DOMContentLoaded', () => {
+    initFormValidationSync();
+    initDialogs();
+    initPasswordToggles();
+    initTronBotPanel();
+    initSfxToggles();
+  });
+})();

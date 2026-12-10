@@ -1,0 +1,175 @@
+<body data-autostart-timer="true">
+  <%- include('header', { activePage: 'quest', isAuthed: true, brandHref: '/dashboard' }) %>
+
+  <main
+    id="main-content"
+    tabindex="-1"
+    class="page-main container"
+  >
+    <div
+      id="quest-workspace"
+      class="stack-lg"
+      data-quest-num="<%= quest.num %>"
+      data-next-url="<%= quest.nextUrl %>"
+      data-expected-answer="<%= quest.expectedAnswer || '' %>"
+      data-require-exact="<%= quest.requireExact ? 'true' : 'false' %>"
+    >
+      <!-- Top Telemetry Strip -->
+      <div class="telemetry-strip" aria-label="Mission telemetry">
+        <div class="telemetry-item">
+          <span>Mission</span>
+          <span class="telemetry-item__value tabular-nums" id="task_here"><%= String(quest.num).padStart(2, '0') %> / 08</span>
+        </div>
+        <span class="telemetry-divider" aria-hidden="true"></span>
+        <div class="telemetry-item">
+          <span>Score</span>
+          <span class="telemetry-item__value tabular-nums" id="score_here">0</span>
+        </div>
+        <span class="telemetry-divider" aria-hidden="true"></span>
+        <div class="timer-widget">
+          <div id="app"></div>
+          <div class="stack-sm" style="gap: 0.1rem;">
+            <span class="text-sm" style="font-weight: 600;">Mission Window</span>
+            <span class="text-sm text-muted">Complete within 3:00 for +10 pts</span>
+          </div>
+        </div>
+        <div style="margin-inline-start: auto;" class="btn-group">
+          <% if (quest.prevUrl) { %>
+            <a href="<%= quest.prevUrl %>" class="btn btn--outline btn--sm">Previous</a>
+          <% } else { %>
+            <a href="/dashboard" class="btn btn--outline btn--sm">Dashboard</a>
+          <% } %>
+          <button type="button" id="btn-next-quest" class="btn btn--outline btn--sm">Next Stage</button>
+        </div>
+      </div>
+
+      <div id="timer-alert" class="status-banner status-banner--warning" role="status" hidden>
+        <strong>[TIMEOUT]</strong>
+        <span>The 3-minute bonus window elapsed (-5 pts). You can still complete this mission for +5 pts or review the hints below.</span>
+      </div>
+
+      <div class="grid-2">
+        <!-- Left Column: Mission Briefing & Intel -->
+        <section class="panel stack-md" aria-labelledby="quest-heading">
+          <div class="panel__header">
+            <div>
+              <p class="eyebrow">Task <%= String(quest.num).padStart(2, '0') %> · <%= quest.phase %></p>
+              <h1 id="quest-heading" style="font-size: clamp(1.5rem, 2.5vw, 2rem);"><%= quest.title %></h1>
+            </div>
+            <span class="badge badge--primary"><%= quest.tool %></span>
+          </div>
+
+          <p class="lead"><%= quest.briefing %></p>
+
+          <% if (quest.intelBlock) { %>
+            <div>
+              <p class="field__label" style="margin-block-end: 0.4rem;"><%= quest.intelLabel || 'Captured Intel' %></p>
+              <pre class="intel-block" role="region" aria-label="Captured mission artifact" tabindex="0"><code><%= quest.intelBlock %></code></pre>
+            </div>
+          <% } %>
+
+          <div class="ledger">
+            <% if (quest.targetSite) { %>
+              <div class="ledger__row">
+                <span class="ledger__key">Target</span>
+                <span class="ledger__val mono"><%= quest.targetSite %></span>
+              </div>
+            <% } %>
+            <div class="ledger__row">
+              <span class="ledger__key">Objective</span>
+              <span class="ledger__val"><%= quest.objective %></span>
+            </div>
+            <div class="ledger__row">
+              <span class="ledger__key">Field Hint</span>
+              <span class="ledger__val">
+                <a href="<%= quest.hintUrl %>">Open Task <%= quest.num %> Hint Sheet</a>
+                · <a href="/Hints/index.html">All Hints</a>
+              </span>
+            </div>
+          </div>
+
+          <!-- Voice Briefing Control -->
+          <div class="panel panel--compact stack-sm" style="background-color: var(--bg-subtle);">
+            <div class="row-between">
+              <span class="field__label">Audio Briefing</span>
+              <button
+                type="button"
+                id="voice-play-btn"
+                class="btn btn--outline btn--sm"
+                aria-pressed="false"
+              >
+                Play Voice Briefing
+              </button>
+            </div>
+            <div class="field">
+              <label for="voices" class="field__hint">Speech synthesizer voice</label>
+              <select name="voices" id="voices" class="field__control">
+                <option value="">Loading system voices...</option>
+              </select>
+            </div>
+            <input type="hidden" id="speech" value="<%= quest.speechText %>" readonly>
+          </div>
+        </section>
+
+        <!-- Right Column: Terminal (if applicable) & Findings Submission -->
+        <section class="panel stack-md" aria-labelledby="findings-heading">
+          <div class="panel__header">
+            <div>
+              <p class="eyebrow">Mission Console</p>
+              <h2 id="findings-heading" style="font-size: 1.35rem;">Submit Findings</h2>
+            </div>
+            <span class="badge"><%= quest.requireExact ? 'Verified Flag' : 'Lab Check' %></span>
+          </div>
+
+          <% if (quest.hasTerminal) { %>
+            <div class="terminal-shell">
+              <div class="terminal-shell__bar">
+                <span>Interactive PTY Shell</span>
+                <span id="terminal-status" class="badge badge--warning">Connecting (:4024)</span>
+              </div>
+              <div id="terminal" class="terminal-shell__viewport"></div>
+            </div>
+          <% } %>
+
+          <form id="form1" name="form1" class="form-stack" novalidate>
+            <div class="field">
+              <label for="email_found" class="field__label"><%= quest.inputLabel %></label>
+              <span id="finding-hint" class="field__hint"><%= quest.inputHint %></span>
+              <input
+                type="text"
+                id="email_found"
+                name="email"
+                class="field__control mono"
+                placeholder="<%= quest.inputPlaceholder %>"
+                aria-describedby="finding-hint"
+                autocorrect="off"
+                autocapitalize="none"
+                spellcheck="false"
+                required
+              >
+            </div>
+
+            <div id="quest-feedback" class="status-banner" role="status" aria-live="polite" hidden>
+              <strong id="quest-feedback-icon" aria-hidden="true"></strong>
+              <span id="quest-feedback-text"></span>
+            </div>
+
+            <div class="btn-group">
+              <button type="submit" id="btn" class="btn btn--primary">Submit Finding</button>
+              <button type="button" id="redo" class="btn btn--outline">Clear Input</button>
+            </div>
+          </form>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <%- include('tronbot-dialog') %>
+
+  <script defer src="/js/script.js"></script>
+  <% if (quest.hasTerminal) { %>
+    <script defer src="/js/app.js"></script>
+  <% } %>
+  <script defer src="/js/quest.js"></script>
+</body>
+</html>

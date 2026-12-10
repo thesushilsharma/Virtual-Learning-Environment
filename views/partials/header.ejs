@@ -1,0 +1,28 @@
+<a href="#main-content" class="skip-link">Skip to main content</a>
+<header class="topbar">
+  <div class="topbar__inner">
+    <a href="<%= typeof brandHref !== 'undefined' ? brandHref : '/' %>" class="brand">
+      <img src="/img/tron_logo.png" alt="" class="brand__logo" width="34" height="34">
+      <span>TRON</span>
+      <span class="brand__tag">Cyber Lab</span>
+    </a>
+
+    <nav aria-label="Primary" class="nav-links">
+      <% const page = typeof activePage !== 'undefined' ? activePage : ''; %>
+      <% if (typeof isAuthed !== 'undefined' && isAuthed) { %>
+        <a href="/dashboard" class="nav-link" <%- page === 'dashboard' ? 'aria-current="page"' : '' %>>Dashboard</a>
+        <a href="/book.html" class="nav-link">Field Manual</a>
+        <a href="/Hints/index.html" class="nav-link">Hints</a>
+        <button type="button" class="btn btn--outline btn--sm" data-open-dialog="tronbot-dialog">TronBot</button>
+        <button type="button" class="btn btn--ghost btn--sm" data-sfx-toggle aria-pressed="false">
+          <span data-sfx-label>Audio On</span>
+        </button>
+        <a href="/logout" class="nav-link">Log out</a>
+      <% } else { %>
+        <a href="/" class="nav-link" <%- page === 'home' ? 'aria-current="page"' : '' %>>Overview</a>
+        <a href="/login" class="nav-link" <%- page === 'login' ? 'aria-current="page"' : '' %>>Sign in</a>
+        <a href="/createUser" class="btn btn--primary btn--sm" <%- page === 'register' ? 'aria-current="page"' : '' %>>Register</a>
+      <% } %>
+    </nav>
+  </div>
+</header>
