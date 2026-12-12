@@ -20,15 +20,30 @@ export function isDbConfigured(): boolean {
   return Boolean(env.DATABASE_URL);
 }
 
+function normalizeRemoteConnectionString(rawUrl: string): string {
+  try {
+    const parsed = new URL(rawUrl);
+    const sslMode = parsed.searchParams.get('sslmode');
+    const libpqCompat = parsed.searchParams.get('uselibpqcompat') === 'true';
+    if (!libpqCompat && (!sslMode || sslMode === 'prefer' || sslMode === 'require' || sslMode === 'verify-ca')) {
+      parsed.searchParams.set('sslmode', 'verify-full');
+    }
+    return parsed.toString();
+  } catch {
+    return rawUrl;
+  }
+}
+
 export function getPool(): pg.Pool {
   if (!env.DATABASE_URL) {
     throw new Error('DATABASE_URL is not configured. Run `neon deploy` or set DATABASE_URL in .env.');
   }
   if (!poolInstance) {
     const isLocal = env.DATABASE_URL.includes('localhost') || env.DATABASE_URL.includes('127.0.0.1');
+    const connectionString = isLocal ? env.DATABASE_URL : normalizeRemoteConnectionString(env.DATABASE_URL);
     poolInstance = new Pool({
-      connectionString: env.DATABASE_URL,
-      ssl: isLocal ? false : { rejectUnauthorized: false },
+      connectionString,
+      ...(isLocal ? { ssl: false } : {}),
       max: 10,
       idleTimeoutMillis: 30_000,
       connectionTimeoutMillis: 15_000,
