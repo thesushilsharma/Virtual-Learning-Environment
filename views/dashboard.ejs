@@ -18,17 +18,20 @@
         const defaultAvatarUrl = `/api/avatar/${encodeURIComponent(cadetHandle)}`;
       %>
       <div class="avatar-chip">
-        <img
-          id="display-image"
-          src="<%= defaultAvatarUrl %>"
-          data-cadet-avatar
-          data-default-src="<%= defaultAvatarUrl %>"
-          data-fallback-src="/img/avatar.png"
-          alt="Cadet avatar"
-          class="avatar-chip__img"
-          width="44"
-          height="44"
-        >
+        <label for="upload" class="avatar-chip__upload" title="Click to upload custom avatar">
+          <img
+            id="display-image"
+            src="<%= defaultAvatarUrl %>"
+            data-cadet-avatar
+            data-default-src="<%= defaultAvatarUrl %>"
+            data-fallback-src="/img/avatar.png"
+            alt="Cadet avatar"
+            class="avatar-chip__img"
+            width="44"
+            height="44"
+          >
+          <input id="upload" type="file" accept="image/*" class="visually-hidden">
+        </label>
         <div class="stack-sm" style="gap: 0.1rem;">
           <span class="text-sm" style="font-weight: 600;"><%= cadetHandle %></span>
           <span class="text-sm text-muted">Active Session</span>
@@ -50,11 +53,10 @@
       </div>
 
       <div style="margin-inline-start: auto;" class="btn-group">
-        <label for="upload" class="btn btn--outline btn--sm" style="cursor: pointer;">
-          Update Avatar
-          <input id="upload" type="file" accept="image/*" class="visually-hidden">
+        <label for="avatar-mode-switch" class="switch-control" title="Switch between DiceBear and custom uploaded photo">
+          <span>Custom Photo</span>
+          <input id="avatar-mode-switch" type="checkbox" role="switch" class="ui-switch">
         </label>
-        <button type="button" id="btn-reset-avatar" class="btn btn--ghost btn--sm" hidden>Use DiceBear</button>
         <button type="button" class="btn btn--outline btn--sm" data-open-dialog="about-dialog">About Tron</button>
       </div>
     </div>
@@ -207,30 +209,55 @@
       const startBtn = document.getElementById('btn-start-beginning');
       const uploadInput = document.getElementById('upload');
       const avatarImg = document.getElementById('display-image');
-      const resetAvatarBtn = document.getElementById('btn-reset-avatar');
+      const avatarModeSwitch = document.getElementById('avatar-mode-switch');
 
       const currentTask = parseInt(resumeBtn?.dataset.currentQuest || '1', 10) || 1;
+      const AVATAR_DATA_KEY = 'tron_avatar_dataurl';
+      const AVATAR_MODE_KEY = 'tron_avatar_mode';
 
-      const syncAllAvatars = (src) => {
+      const syncAllAvatars = (customUrl) => {
         document.querySelectorAll('img[data-cadet-avatar]').forEach((img) => {
-          img.src = src || img.getAttribute('data-default-src') || '/img/avatar.png';
+          img.src = customUrl || img.getAttribute('data-default-src') || '/img/avatar.png';
         });
-        if (resetAvatarBtn) resetAvatarBtn.hidden = !src;
+        if (avatarModeSwitch) avatarModeSwitch.checked = Boolean(customUrl);
       };
 
-      const savedAvatar = localStorage.getItem('tron_avatar_dataurl');
-      if (savedAvatar) syncAllAvatars(savedAvatar);
+      const savedAvatar = localStorage.getItem(AVATAR_DATA_KEY) || '';
+      const savedMode = localStorage.getItem(AVATAR_MODE_KEY);
+      if (savedAvatar && savedMode !== 'dicebear') {
+        syncAllAvatars(savedAvatar);
+      } else {
+        syncAllAvatars(null);
+      }
 
-      if (resetAvatarBtn) {
-        resetAvatarBtn.addEventListener('click', () => {
-          localStorage.removeItem('tron_avatar_dataurl');
-          syncAllAvatars(null);
-          window.tronUI?.playTone('click');
-          window.tronUI?.toast?.({
-            title: 'Restored DiceBear avatar',
-            description: 'Using your deterministic cadet identity avatar.',
-            variant: 'info',
-          });
+      if (avatarModeSwitch && uploadInput) {
+        avatarModeSwitch.addEventListener('change', () => {
+          const wantCustom = avatarModeSwitch.checked;
+          const existing = localStorage.getItem(AVATAR_DATA_KEY) || '';
+          if (wantCustom) {
+            if (existing) {
+              localStorage.setItem(AVATAR_MODE_KEY, 'custom');
+              syncAllAvatars(existing);
+              window.tronUI?.playTone('click');
+              window.tronUI?.toast?.({
+                title: 'Custom avatar enabled',
+                variant: 'info',
+                duration: 2400,
+              });
+            } else {
+              avatarModeSwitch.checked = false;
+              uploadInput.click();
+            }
+          } else {
+            localStorage.setItem(AVATAR_MODE_KEY, 'dicebear');
+            syncAllAvatars(null);
+            window.tronUI?.playTone('click');
+            window.tronUI?.toast?.({
+              title: 'Using DiceBear avatar',
+              variant: 'info',
+              duration: 2400,
+            });
+          }
         });
       }
 
@@ -270,15 +297,17 @@
           reader.onload = (e) => {
             const url = String(e.target?.result || '');
             if (url) {
-              syncAllAvatars(url);
               try {
-                localStorage.setItem('tron_avatar_dataurl', url);
+                localStorage.setItem(AVATAR_DATA_KEY, url);
+                localStorage.setItem(AVATAR_MODE_KEY, 'custom');
+                syncAllAvatars(url);
                 window.tronUI?.toast?.({
-                  title: 'Cadet avatar updated',
-                  description: 'Stored locally in your browser profile.',
+                  title: 'Custom avatar updated',
+                  description: 'Saved locally in your browser profile.',
                   variant: 'success',
                 });
               } catch (_) {
+                syncAllAvatars(url);
                 window.tronUI?.toast?.({
                   title: 'Avatar preview updated',
                   description: 'Image is too large to persist in localStorage.',

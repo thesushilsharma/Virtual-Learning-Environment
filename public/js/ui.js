@@ -61,8 +61,14 @@
     localStorage.setItem(SFX_KEY, muted ? 'true' : 'false');
     document.querySelectorAll('[data-sfx-toggle]').forEach((btn) => {
       btn.setAttribute('aria-pressed', muted ? 'true' : 'false');
+      const switchEl = btn.querySelector('[data-sfx-switch]');
       const labelEl = btn.querySelector('[data-sfx-label]');
-      if (labelEl) labelEl.textContent = muted ? 'Audio Off' : 'Audio On';
+      if (switchEl) {
+        switchEl.setAttribute('aria-checked', muted ? 'false' : 'true');
+        if (labelEl) labelEl.textContent = 'Audio';
+      } else if (labelEl) {
+        labelEl.textContent = muted ? 'Audio Off' : 'Audio On';
+      }
     });
   }
 
@@ -957,8 +963,10 @@
   // --- 11. DiceBear Avatar Hydration & Fallback ---
   function initAvatars() {
     let saved = '';
+    let useCustom = true;
     try {
       saved = localStorage.getItem('tron_avatar_dataurl') || '';
+      useCustom = localStorage.getItem('tron_avatar_mode') !== 'dicebear';
     } catch (_) {}
 
     document.querySelectorAll('img[data-fallback-src]').forEach((img) => {
@@ -971,7 +979,7 @@
       });
     });
 
-    if (saved) {
+    if (saved && useCustom) {
       document.querySelectorAll('img[data-cadet-avatar]').forEach((img) => {
         img.src = saved;
       });

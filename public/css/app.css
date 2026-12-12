@@ -862,6 +862,7 @@
     html[data-sidebar-state="collapsed"] .sidebar__label,
     html[data-sidebar-state="collapsed"] .sidebar__status-tag,
     html[data-sidebar-state="collapsed"] .sidebar__lock-icon,
+    html[data-sidebar-state="collapsed"] .sidebar__switch,
     html[data-sidebar-state="collapsed"] .sidebar__user-info,
     html[data-sidebar-state="collapsed"] .kbd-chip--inline {
       display: none;
@@ -1593,11 +1594,29 @@
     gap: 0.75rem;
   }
 
-  /* Avatar preview */
+  /* Avatar preview & upload trigger */
   .avatar-chip {
     display: inline-flex;
     align-items: center;
     gap: 0.75rem;
+  }
+
+  .avatar-chip__upload {
+    position: relative;
+    display: inline-flex;
+    border-radius: 50%;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: transform var(--duration-fast) var(--ease-out);
+  }
+
+  .avatar-chip__upload:hover .avatar-chip__img,
+  .avatar-chip__upload:focus-within .avatar-chip__img {
+    border-color: var(--primary);
+  }
+
+  .avatar-chip__upload:active {
+    transform: scale(0.96);
   }
 
   .avatar-chip__img {
@@ -1607,6 +1626,88 @@
     object-fit: cover;
     border: 1px solid var(--border-strong);
     background: var(--bg-subtle);
+    transition: border-color var(--duration-fast) var(--ease-out);
+  }
+
+  /* Shadcn-aligned Binary Switch */
+  .switch-control {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    min-block-size: 36px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--muted-foreground);
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .switch-control:has(.ui-switch:checked) {
+    color: var(--foreground);
+  }
+
+  .ui-switch {
+    appearance: none;
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+    width: 36px;
+    height: 20px;
+    margin: 0;
+    padding: 2px;
+    border-radius: 9999px;
+    border: 1px solid var(--border-control);
+    background-color: var(--bg-subtle);
+    cursor: pointer;
+    transition:
+      background-color var(--duration-fast) var(--ease-out),
+      border-color var(--duration-fast) var(--ease-out);
+  }
+
+  .ui-switch::before {
+    content: '';
+    width: 14px;
+    height: 14px;
+    border-radius: 9999px;
+    background-color: var(--foreground);
+    transition:
+      transform var(--duration-fast) var(--ease-out),
+      background-color var(--duration-fast) var(--ease-out);
+  }
+
+  .ui-switch:checked,
+  .ui-switch[aria-checked="true"] {
+    background-color: var(--primary);
+    border-color: var(--primary);
+  }
+
+  .ui-switch:checked::before,
+  .ui-switch[aria-checked="true"]::before {
+    transform: translateX(16px);
+    background-color: var(--primary-foreground);
+  }
+
+  .ui-switch--sm {
+    width: 30px;
+    height: 17px;
+  }
+
+  .ui-switch--sm::before {
+    width: 11px;
+    height: 11px;
+  }
+
+  .ui-switch--sm:checked::before,
+  .ui-switch--sm[aria-checked="true"]::before {
+    transform: translateX(13px);
+  }
+
+  @media (forced-colors: active) {
+    .ui-switch:checked::before,
+    .ui-switch[aria-checked="true"]::before {
+      background-color: HighlightText;
+    }
   }
 
   /* Chatbot inside dialog or standalone */
