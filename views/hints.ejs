@@ -16,7 +16,7 @@
       </div>
 
       <p class="lead">
-        Open any task's slide-over hint drawer directly without losing your place, or jump straight into the corresponding quest lab.
+        Open any task's slide-over hint drawer for reference. In Story Mode, launch and progress through missions from your Dashboard.
       </p>
 
       <ol class="mission-list">
@@ -27,16 +27,13 @@
               <span class="mission-row__title">Task <%= q.num %> · <%= q.title %></span>
               <span class="mission-row__sub"><%= q.hint.category %></span>
             </div>
-            <div class="btn-group">
-              <button
-                type="button"
-                class="btn btn--primary btn--sm"
-                data-open-dialog="hint-drawer-<%= q.num %>"
-              >
-                View Hint
-              </button>
-              <a href="/quest/<%= q.num %>" class="btn btn--outline btn--sm">Open Quest</a>
-            </div>
+            <button
+              type="button"
+              class="btn btn--primary btn--sm"
+              data-open-dialog="hint-drawer-<%= q.num %>"
+            >
+              View Hint
+            </button>
           </li>
         <% }); %>
       </ol>
@@ -101,7 +98,6 @@
 
           <div class="row-between" style="padding-block-start: 0.75rem; border-block-start: 1px solid var(--border);">
             <a href="/dashboard" class="btn btn--outline btn--sm">Back to Dashboard</a>
-            <a href="/quest/<%= q.num %>" class="btn btn--primary btn--sm">Open Quest <%= q.num %></a>
           </div>
         </div>
       </div>

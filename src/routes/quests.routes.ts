@@ -48,6 +48,11 @@ export function createQuestsRouter(): Router {
     }
 
     const progress = await getUserProgress(req.session.userId!);
+    if (quest.num > progress.currentQuest) {
+      res.redirect(`/dashboard?locked=${quest.num}`);
+      return;
+    }
+
     const manualSection = getManualSection(quest.manualSectionId) ?? null;
     res.render('quest-view', {
       quest,
@@ -68,6 +73,15 @@ export function createQuestsRouter(): Router {
     const parsed = SubmitQuestSchema.safeParse(req.body ?? {});
     if (!parsed.success) {
       res.status(400).json({ accepted: false, message: 'Invalid submission payload.' });
+      return;
+    }
+
+    const currentProgress = await getUserProgress(req.session.userId!);
+    if (quest.num > currentProgress.currentQuest) {
+      res.status(403).json({
+        accepted: false,
+        message: `Locked: complete Quest ${currentProgress.currentQuest} first to unlock Quest ${quest.num}.`,
+      });
       return;
     }
 

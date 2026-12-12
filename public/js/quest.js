@@ -120,7 +120,7 @@
 
     const questNum = parseInt(workspace.dataset.questNum || '1', 10);
     const nextUrl = workspace.dataset.nextUrl || '/dashboard';
-    const requireExact = workspace.dataset.requireExact === 'true';
+    const isCompleted = workspace.dataset.completed === 'true';
 
     const getAnswer = () => {
       if (radioInputs.length > 0) {
@@ -198,16 +198,16 @@
     if (nextNavBtn) {
       nextNavBtn.addEventListener('click', () => {
         const answer = getAnswer();
-        if (requireExact && !answer) {
-          showFeedback('warning', 'Submit a valid finding first to unlock the next mission.');
-          focusPrimaryInput();
-          return;
-        }
         if (answer) {
           void completeMission();
-        } else {
-          window.location.assign(nextUrl);
+          return;
         }
+        if (isCompleted) {
+          window.location.assign(nextUrl);
+          return;
+        }
+        showFeedback('warning', 'Complete and submit this quest first to unlock the next story stage.');
+        focusPrimaryInput();
       });
     }
 

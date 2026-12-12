@@ -73,6 +73,13 @@
           <span>All 8 missions are complete. Click Start from Beginning to run a fresh scored playthrough.</span>
         </div>
 
+        <% if (typeof lockedQuest !== 'undefined' && lockedQuest) { %>
+          <div class="status-banner status-banner--warning" role="status">
+            <strong>[LOCKED]</strong>
+            <span>Story Mode: Quest <%= lockedQuest %> is locked until you complete Quest <%= displayLevel %>.</span>
+          </div>
+        <% } %>
+
         <div class="btn-group">
           <button type="button" id="btn-resume-mission" class="btn btn--primary" data-current-quest="<%= safeProgress.currentQuest %>">Resume Mission</button>
           <button type="button" id="btn-start-beginning" class="btn btn--outline">Start from Beginning</button>
@@ -121,7 +128,11 @@
             <li class="mission-row <%= active ? 'mission-row--active' : '' %>" data-task="<%= q.num %>">
               <span class="mission-row__index"><%= String(q.num).padStart(2, '0') %></span>
               <div>
-                <a href="/quest/<%= q.num %>" class="mission-row__title"><%= q.title %></a>
+                <% if (done || active) { %>
+                  <a href="/quest/<%= q.num %>" class="mission-row__title"><%= q.title %></a>
+                <% } else { %>
+                  <span class="mission-row__title text-muted"><%= q.title %></span>
+                <% } %>
                 <span class="mission-row__sub"><%= q.tool %> · <%= q.phase %></span>
               </div>
               <% if (done) { %>
@@ -129,7 +140,7 @@
               <% } else if (active) { %>
                 <span class="badge badge--primary">Active</span>
               <% } else { %>
-                <span class="badge">Queued</span>
+                <span class="badge">Locked</span>
               <% } %>
             </li>
           <% } %>

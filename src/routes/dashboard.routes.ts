@@ -9,11 +9,14 @@ export function createDashboardRouter(): Router {
   router.get('/dashboard', requireAuth, async (req, res) => {
     const userId = req.session.userId!;
     const progress = await getUserProgress(userId);
+    const rawLocked = Number(req.query.locked);
+    const lockedQuest = Number.isInteger(rawLocked) && rawLocked >= 1 && rawLocked <= 8 ? rawLocked : null;
     res.render('dashboard', {
       user: req.session.username ?? 'Cadet',
       fullName: req.session.fullName ?? req.session.username ?? 'Cadet',
       progress,
       quests: QUESTS,
+      lockedQuest,
     });
   });
 

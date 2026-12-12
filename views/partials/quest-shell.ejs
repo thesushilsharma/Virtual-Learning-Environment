@@ -6,12 +6,16 @@
     tabindex="-1"
     class="page-main container"
   >
+    <%
+      const isCompleted = typeof progress !== 'undefined' && progress?.byQuest?.[quest.num]?.status === 'completed';
+    %>
     <div
       id="quest-workspace"
       class="stack-lg"
       data-quest-num="<%= quest.num %>"
       data-next-url="<%= quest.nextUrl %>"
       data-require-exact="<%= quest.requireExact ? 'true' : 'false' %>"
+      data-completed="<%= isCompleted ? 'true' : 'false' %>"
     >
       <!-- Top Telemetry Strip -->
       <div class="telemetry-strip" aria-label="Mission telemetry">

@@ -57,8 +57,8 @@
                 <h2 id="heading-<%= s.id %>"><%= s.title %></h2>
                 <p class="text-sm text-muted mt-1"><%= s.summary %></p>
               </div>
-              <% if (s.questNum) { %>
-                <a href="/quest/<%= s.questNum %>" class="btn btn--primary btn--sm"><%= s.questLabel %></a>
+              <% if (s.questLabel) { %>
+                <span class="badge"><%= s.questLabel %></span>
               <% } %>
             </div>
 
