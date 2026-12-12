@@ -31,6 +31,7 @@ export async function ensureSchema(): Promise<void> {
   await pool.query(`
     CREATE TABLE IF NOT EXISTS users (
       id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+      neon_auth_user_id UUID UNIQUE,
       username VARCHAR(64) NOT NULL UNIQUE,
       password_hash VARCHAR(255) NOT NULL,
       full_name VARCHAR(255) NOT NULL,
@@ -38,6 +39,8 @@ export async function ensureSchema(): Promise<void> {
       university_code VARCHAR(32),
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
+
+    ALTER TABLE users ADD COLUMN IF NOT EXISTS neon_auth_user_id UUID UNIQUE;
 
     CREATE TABLE IF NOT EXISTS quest_progress (
       id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,

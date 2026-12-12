@@ -15,6 +15,7 @@
   },
   "license": "ISC",
   "dependencies": {
+    "@neon/auth": "^0.8.2",
     "@neon/config": "^1.14.19",
     "@neon/env": "^2.1.22",
     "bcrypt": "^5.1.1",

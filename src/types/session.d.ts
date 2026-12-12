@@ -5,5 +5,7 @@ declare module 'express-session' {
     userId?: number;
     username?: string;
     fullName?: string;
+    neonAuthUserId?: string | null;
+    neonAuthCookies?: string | null;
   }
 }

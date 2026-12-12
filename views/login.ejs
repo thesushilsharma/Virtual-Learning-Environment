@@ -8,7 +8,7 @@
         <p class="eyebrow">Cadet Authentication</p>
         <h1 id="login-heading" style="font-size: 1.75rem;">Sign in to Tron</h1>
         <p class="text-sm text-muted mt-1">
-          Enter your university-issued cadet username and password to resume your labs.
+          Enter your cadet username or registered email and password to resume your labs.
         </p>
       </div>
 
@@ -21,8 +21,8 @@
         <% } %>
 
         <div class="field">
-          <label for="user" class="field__label">Username</label>
-          <span id="user-hint" class="field__hint">Format: University code + Student ID (e.g., UOWD123456)</span>
+          <label for="user" class="field__label">Username or Email</label>
+          <span id="user-hint" class="field__hint">Cadet handle (e.g., UOWD123456) or registered email</span>
           <input
             type="text"
             id="user"
@@ -40,7 +40,7 @@
           >
           <div id="user-error" class="error-msg">
             <span aria-hidden="true">[!]</span>
-            <span>Enter your cadet username.</span>
+            <span>Enter your cadet username or email.</span>
           </div>
         </div>
 
