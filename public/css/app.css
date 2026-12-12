@@ -23,9 +23,7 @@
 }
 
 @layer reset {
-  html, body, main, header, nav, section, article, aside, footer,
-  div, form, fieldset, dialog, ul, ol, li, h1, h2, h3, h4, p, pre,
-  figure, table, th, td, input, select, textarea, button, a {
+  *, *::before, *::after {
     box-sizing: border-box;
   }
 
@@ -602,6 +600,13 @@
     flex-shrink: 0;
   }
 
+  .sidebar__lock-icon {
+    width: 14px;
+    height: 14px;
+    color: var(--subtle-foreground);
+    flex-shrink: 0;
+  }
+
   .sidebar__quest-num {
     display: inline-flex;
     align-items: center;
@@ -856,6 +861,7 @@
     html[data-sidebar-state="collapsed"] .sidebar__group-summary > span:first-child,
     html[data-sidebar-state="collapsed"] .sidebar__label,
     html[data-sidebar-state="collapsed"] .sidebar__status-tag,
+    html[data-sidebar-state="collapsed"] .sidebar__lock-icon,
     html[data-sidebar-state="collapsed"] .sidebar__user-info,
     html[data-sidebar-state="collapsed"] .kbd-chip--inline {
       display: none;
