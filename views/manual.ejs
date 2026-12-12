@@ -4,7 +4,7 @@
 
   <main id="main-content" tabindex="-1" class="page-main container stack-lg">
     <div class="grid-2" style="grid-template-columns: minmax(230px, 0.36fr) minmax(0, 1fr);">
-      <aside class="panel panel--compact stack-md" style="position: sticky; top: 80px;" aria-label="Manual navigation">
+      <aside class="panel panel--compact stack-md" style="position: sticky; top: calc(var(--inset-header-height, 48px) + 1rem);" aria-label="Manual navigation">
         <div class="row-between">
           <div>
             <p class="eyebrow">Tron Manual</p>
@@ -78,6 +78,7 @@
       </div>
     </div>
   </main>
+  <%- include('partials/shell-end') %>
 
   <%- include('partials/tronbot-dialog') %>
 

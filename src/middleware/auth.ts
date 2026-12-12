@@ -1,9 +1,17 @@
 import type { NextFunction, Request, Response } from 'express';
+import { QUESTS } from '../data/quests.js';
 import { verifyNeonJwt } from '../services/neonAuth.js';
 import { findUserByEmail, findUserByNeonAuthId } from '../db/repositories/userRepo.js';
 
+function attachNavLocals(req: Request, res: Response): void {
+  res.locals.navUser = req.session.username ?? 'Cadet';
+  res.locals.navFullName = req.session.fullName ?? req.session.username ?? 'Cadet';
+  res.locals.navQuests = QUESTS;
+}
+
 export async function requireAuth(req: Request, res: Response, next: NextFunction): Promise<void> {
   if (req.session.userId && req.session.username) {
+    attachNavLocals(req, res);
     next();
     return;
   }
@@ -23,6 +31,7 @@ export async function requireAuth(req: Request, res: Response, next: NextFunctio
         req.session.username = user.username;
         req.session.fullName = user.full_name;
         req.session.neonAuthUserId = user.neon_auth_user_id ?? sub;
+        attachNavLocals(req, res);
         next();
         return;
       }

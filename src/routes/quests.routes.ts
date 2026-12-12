@@ -13,24 +13,27 @@ const SubmitQuestSchema = z.object({
 export function createQuestsRouter(): Router {
   const router = Router();
 
-  router.get('/manual', requireAuth, (_req, res) => {
-    res.render('manual', { sections: MANUAL_SECTIONS });
+  router.get('/manual', requireAuth, async (req, res) => {
+    const progress = await getUserProgress(req.session.userId!);
+    res.render('manual', { sections: MANUAL_SECTIONS, progress });
   });
 
   router.get('/book.html', requireAuth, (_req, res) => {
     res.redirect('/manual');
   });
 
-  router.get(['/hints', '/Hints', '/Hints/index.html'], requireAuth, (req, res) => {
+  router.get(['/hints', '/Hints', '/Hints/index.html'], requireAuth, async (req, res) => {
     const rawTask = Number(req.query.task);
     const selectedTask = Number.isInteger(rawTask) && rawTask >= 1 && rawTask <= 8 ? rawTask : null;
-    res.render('hints', { quests: QUESTS, selectedTask });
+    const progress = await getUserProgress(req.session.userId!);
+    res.render('hints', { quests: QUESTS, selectedTask, progress });
   });
 
-  router.get('/Hints/assets/T:id.html', requireAuth, (req, res) => {
+  router.get('/Hints/assets/T:id.html', requireAuth, async (req, res) => {
     const taskNum = Number(req.params.id);
     const selectedTask = Number.isInteger(taskNum) && taskNum >= 1 && taskNum <= 8 ? taskNum : null;
-    res.render('hints', { quests: QUESTS, selectedTask });
+    const progress = await getUserProgress(req.session.userId!);
+    res.render('hints', { quests: QUESTS, selectedTask, progress });
   });
 
   // Legacy route aliases so Godot Chapter exports (/quest, /quest4, /quest6, etc.) keep working seamlessly

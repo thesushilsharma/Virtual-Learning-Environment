@@ -62,6 +62,18 @@
   --container-max: 1180px;
   --header-height: 60px;
 
+  /* Shadcn-aligned Sidebar & Inset tokens (OKLCH) */
+  --sidebar-width: 16rem;
+  --sidebar-width-icon: 3.5rem;
+  --sidebar-width-mobile: min(20rem, 82dvw);
+  --inset-header-height: 3rem;
+  --sidebar-bg: oklch(0.125 0.014 252);
+  --sidebar-fg: var(--foreground);
+  --sidebar-muted: var(--muted-foreground);
+  --sidebar-accent: oklch(0.22 0.017 252);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--primary);
+
   /* Motion curves (< 300ms) */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);

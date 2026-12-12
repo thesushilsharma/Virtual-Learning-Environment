@@ -11,5 +11,12 @@
     <script src="https://cdn.socket.io/4.5.0/socket.io.min.js" crossorigin="anonymous"></script>
     <script src="https://unpkg.com/xterm@5.0.0/lib/xterm.js"></script>
   <% } %>
+  <script>
+    try {
+      if (localStorage.getItem('tron_sidebar_state') === 'collapsed') {
+        document.documentElement.dataset.sidebarState = 'collapsed';
+      }
+    } catch (_) {}
+  </script>
   <script defer src="/js/ui.js"></script>
 </head>

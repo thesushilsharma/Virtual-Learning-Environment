@@ -351,10 +351,10 @@
       return 'Penetration testing is an authorized simulated cyberattack used to evaluate system defenses and discover remediable weaknesses.';
     }
     if (q.includes('book') || q.includes('manual') || q.includes('outline')) {
-      return 'Open the Field Manual from the top bar (/manual) to search reconnaissance, scanning, and password auditing chapters.';
+      return 'Open the Field Manual from the sidebar (/manual) to search reconnaissance, scanning, and password auditing chapters.';
     }
     if (q.includes('hint')) {
-      return 'Click Open Task Hint Drawer in your quest panel or open Hints from the top bar.';
+      return 'Click Open Task Hint Drawer in your quest panel or open Hints from the sidebar.';
     }
     if (q.includes('story') || q.includes('plot') || q.includes('trainer') || q.includes('recruiter')) {
       return 'Set on Terra-01, you train under the Recruiter and Trainer to master reconnaissance, network scanning, and credential auditing.';
@@ -420,6 +420,196 @@
     });
   }
 
+  // --- 7. Shadcn-aligned Collapsible Desktop Sidebar & Mobile Drawer ---
+  function initSidebar() {
+    const sidebar = document.getElementById('app-sidebar');
+    const inset = document.getElementById('app-inset');
+    if (!sidebar || !inset) return;
+
+    const SIDEBAR_KEY = 'tron_sidebar_state';
+    const scroller = sidebar.querySelector('.sidebar-scroller');
+    const sheet = sidebar.querySelector('.sidebar__panel');
+    const trigger = document.getElementById('sidebar-trigger');
+    const closeBtn = document.getElementById('sidebar-close-btn');
+    const toggles = document.querySelectorAll('[data-sidebar-toggle]');
+    const mqMobile = window.matchMedia('(max-width: 959px)');
+    const supportsPopover = typeof sidebar.showPopover === 'function';
+    let drawerState = 'closed';
+
+    const getDesktopState = () =>
+      localStorage.getItem(SIDEBAR_KEY) === 'collapsed' ? 'collapsed' : 'expanded';
+
+    const applyDesktopState = (state) => {
+      document.documentElement.dataset.sidebarState = state;
+      try {
+        localStorage.setItem(SIDEBAR_KEY, state);
+      } catch (_) {}
+      if (!mqMobile.matches && trigger) {
+        trigger.setAttribute('aria-expanded', state === 'expanded' ? 'true' : 'false');
+      }
+    };
+
+    const finalizeMobileClose = (restoreFocus = true) => {
+      if (drawerState === 'closed' && !sidebar.hasAttribute('aria-modal')) return;
+      drawerState = 'closed';
+      if (supportsPopover && sidebar.matches(':popover-open')) {
+        try {
+          sidebar.hidePopover();
+        } catch (_) {}
+      }
+      sidebar.classList.remove('is-drawer-open');
+      inset.inert = false;
+      sidebar.removeAttribute('aria-modal');
+      if (trigger) {
+        trigger.setAttribute('aria-expanded', 'false');
+        if (restoreFocus && mqMobile.matches) {
+          trigger.focus();
+        }
+      }
+    };
+
+    const openMobileDrawer = async () => {
+      if (!mqMobile.matches) return;
+      drawerState = 'opening';
+      if (supportsPopover) {
+        if (!sidebar.matches(':popover-open')) {
+          sidebar.showPopover();
+        }
+      } else {
+        sidebar.classList.add('is-drawer-open');
+      }
+      inset.inert = true;
+      sidebar.setAttribute('aria-modal', 'true');
+      trigger?.setAttribute('aria-expanded', 'true');
+
+      if (scroller) {
+        if (!CSS.supports('scroll-initial-target', 'nearest')) {
+          scroller.scrollTo({ left: scroller.offsetWidth, behavior: 'instant' });
+          await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+        }
+        scroller.scrollTo({ left: 0, behavior: 'auto' });
+        setTimeout(() => {
+          if (drawerState === 'opening') drawerState = 'open';
+        }, 350);
+      } else {
+        drawerState = 'open';
+      }
+      closeBtn?.focus({ preventScroll: true });
+    };
+
+    const closeMobileDrawer = () => {
+      if (drawerState === 'closed' && !sidebar.hasAttribute('aria-modal')) return;
+      drawerState = 'closing';
+      if (scroller && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        scroller.scrollTo({ left: scroller.offsetWidth, behavior: 'auto' });
+        setTimeout(() => {
+          if (drawerState === 'closing') finalizeMobileClose(true);
+        }, 380);
+      } else {
+        finalizeMobileClose(true);
+      }
+    };
+
+    const syncViewportMode = () => {
+      if (mqMobile.matches) {
+        if (supportsPopover) sidebar.setAttribute('popover', 'manual');
+        sidebar.setAttribute('role', 'dialog');
+        if (drawerState === 'closed') {
+          trigger?.setAttribute('aria-expanded', 'false');
+        }
+      } else {
+        finalizeMobileClose(false);
+        sidebar.removeAttribute('popover');
+        sidebar.removeAttribute('role');
+        applyDesktopState(getDesktopState());
+      }
+    };
+
+    syncViewportMode();
+    if (typeof mqMobile.addEventListener === 'function') {
+      mqMobile.addEventListener('change', syncViewportMode);
+    }
+
+    if (scroller && sheet) {
+      if (!CSS.supports('animation-timeline: scroll()')) {
+        scroller.addEventListener(
+          'scroll',
+          () => {
+            const w = sheet.offsetWidth || 1;
+            const ratio = Math.max(0, Math.min(1, 1 - scroller.scrollLeft / w));
+            sidebar.style.setProperty('--drawer-backdrop', ratio.toFixed(3));
+          },
+          { passive: true },
+        );
+      }
+
+      const visibleThreshold = Math.min(0.05, 1 / Math.max(window.innerWidth, 320));
+      const observer = new IntersectionObserver(
+        (entries) => {
+          const entry = entries.at(-1);
+          if (!entry || !mqMobile.matches) return;
+          if (entry.intersectionRatio >= 0.99 && (drawerState === 'opening' || drawerState === 'open')) {
+            drawerState = 'open';
+            trigger?.setAttribute('aria-expanded', 'true');
+          } else if (
+            entry.intersectionRatio <= visibleThreshold &&
+            (drawerState === 'open' || drawerState === 'closing')
+          ) {
+            finalizeMobileClose(true);
+          }
+        },
+        { root: sidebar, threshold: [visibleThreshold, 1] },
+      );
+      observer.observe(sheet);
+    }
+
+    const handleToggle = () => {
+      playTone('click');
+      if (mqMobile.matches) {
+        if (sidebar.hasAttribute('aria-modal')) closeMobileDrawer();
+        else void openMobileDrawer();
+        return;
+      }
+      const next = getDesktopState() === 'expanded' ? 'collapsed' : 'expanded';
+      applyDesktopState(next);
+    };
+
+    toggles.forEach((btn) => btn.addEventListener('click', handleToggle));
+    closeBtn?.addEventListener('click', closeMobileDrawer);
+
+    sidebar.addEventListener('click', (event) => {
+      if (!mqMobile.matches) return;
+      if (sheet && !sheet.contains(event.target)) {
+        closeMobileDrawer();
+        return;
+      }
+      if (event.target.closest('button[data-open-dialog]')) {
+        finalizeMobileClose(false);
+      }
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && mqMobile.matches && sidebar.hasAttribute('aria-modal')) {
+        closeMobileDrawer();
+        return;
+      }
+
+      if (
+        (event.ctrlKey || event.metaKey) &&
+        !event.shiftKey &&
+        !event.altKey &&
+        event.key.toLowerCase() === 'b'
+      ) {
+        const target = event.target;
+        if (target?.closest?.('input, textarea, select, [contenteditable="true"], .xterm')) {
+          return;
+        }
+        event.preventDefault();
+        handleToggle();
+      }
+    });
+  }
+
   window.tronUI = {
     oklchToHex,
     readTokenHex,
@@ -433,5 +623,6 @@
     initPasswordToggles();
     initTronBotPanel();
     initSfxToggles();
+    initSidebar();
   });
 })();

@@ -1,4 +1,9 @@
 <a href="#main-content" class="skip-link">Skip to main content</a>
+<%
+  const page = typeof activePage !== 'undefined' ? activePage : '';
+  const authed = typeof isAuthed !== 'undefined' && isAuthed;
+%>
+<% if (!authed) { %>
 <header class="topbar">
   <div class="topbar__inner">
     <a href="<%= typeof brandHref !== 'undefined' ? brandHref : '/' %>" class="brand">
@@ -8,21 +13,265 @@
     </a>
 
     <nav aria-label="Primary" class="nav-links">
-      <% const page = typeof activePage !== 'undefined' ? activePage : ''; %>
-      <% if (typeof isAuthed !== 'undefined' && isAuthed) { %>
-        <a href="/dashboard" class="nav-link" <%- page === 'dashboard' ? 'aria-current="page"' : '' %>>Dashboard</a>
-        <a href="/manual" class="nav-link" <%- page === 'manual' ? 'aria-current="page"' : '' %>>Field Manual</a>
-        <a href="/hints" class="nav-link" <%- page === 'hints' ? 'aria-current="page"' : '' %>>Hints</a>
-        <button type="button" class="btn btn--outline btn--sm" data-open-dialog="tronbot-dialog">TronBot</button>
-        <button type="button" class="btn btn--ghost btn--sm" data-sfx-toggle aria-pressed="false">
-          <span data-sfx-label>Audio On</span>
-        </button>
-        <a href="/logout" class="nav-link">Log out</a>
-      <% } else { %>
-        <a href="/" class="nav-link" <%- page === 'home' ? 'aria-current="page"' : '' %>>Overview</a>
-        <a href="/login" class="nav-link" <%- page === 'login' ? 'aria-current="page"' : '' %>>Sign in</a>
-        <a href="/createUser" class="btn btn--primary btn--sm" <%- page === 'register' ? 'aria-current="page"' : '' %>>Register</a>
-      <% } %>
+      <a href="/" class="nav-link" <%- page === 'home' ? 'aria-current="page"' : '' %>>Overview</a>
+      <a href="/login" class="nav-link" <%- page === 'login' ? 'aria-current="page"' : '' %>>Sign in</a>
+      <a href="/createUser" class="btn btn--primary btn--sm" <%- page === 'register' ? 'aria-current="page"' : '' %>>Register</a>
     </nav>
   </div>
 </header>
+<% } else { %>
+<%
+  const questProgress = typeof progress !== 'undefined' && progress ? progress : null;
+  const questList = Array.isArray(typeof quests !== 'undefined' ? quests : null)
+    ? quests
+    : (Array.isArray(typeof navQuests !== 'undefined' ? navQuests : null) ? navQuests : []);
+  const currentQuestNum = questProgress && typeof questProgress.currentQuest === 'number' ? questProgress.currentQuest : 1;
+  const totalScore = questProgress && typeof questProgress.totalScore === 'number' ? questProgress.totalScore : 0;
+  const completedCount = questProgress && Array.isArray(questProgress.completedQuests) ? questProgress.completedQuests.length : 0;
+  const currentViewingQuest = typeof quest !== 'undefined' && quest && typeof quest.num === 'number' ? quest.num : null;
+  const cadetName = typeof user !== 'undefined' && user
+    ? user
+    : (typeof navUser !== 'undefined' && navUser ? navUser : 'Cadet');
+  const breadcrumbLabel = typeof pageTitle !== 'undefined' && pageTitle
+    ? pageTitle
+    : (page === 'dashboard'
+        ? 'Dashboard'
+        : page === 'manual'
+          ? 'Field Manual'
+          : page === 'hints'
+            ? 'Mission Hints'
+            : currentViewingQuest
+              ? `Task ${String(currentViewingQuest).padStart(2, '0')} · ${quest.title}`
+              : 'Workspace');
+%>
+<div class="sidebar-layout">
+  <aside id="app-sidebar" class="app-sidebar" aria-label="Workspace navigation">
+    <div class="sidebar-scroller">
+      <div class="sidebar__panel">
+        <div class="sidebar__header">
+          <a href="/dashboard" class="sidebar__brand" title="Tron Cyber Lab">
+            <img src="/img/tron_logo.png" alt="" class="sidebar__brand-logo" width="28" height="28">
+            <span class="sidebar__brand-text">
+              <span class="sidebar__brand-name">TRON</span>
+              <span class="sidebar__brand-sub">Cyber Lab</span>
+            </span>
+          </a>
+          <button
+            type="button"
+            id="sidebar-close-btn"
+            class="sidebar-trigger sidebar__close-btn"
+            aria-label="Close navigation menu"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 6 6 18"></path>
+              <path d="m6 6 12 12"></path>
+            </svg>
+          </button>
+        </div>
+
+        <nav class="sidebar__content" aria-label="Primary">
+          <div class="sidebar__group">
+            <span class="sidebar__group-label">Platform</span>
+            <ul class="sidebar__menu">
+              <li>
+                <a
+                  href="/dashboard"
+                  class="sidebar__link"
+                  title="Dashboard"
+                  <%- page === 'dashboard' ? 'aria-current="page"' : '' %>
+                >
+                  <svg class="sidebar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect width="7" height="9" x="3" y="3" rx="1"></rect>
+                    <rect width="7" height="5" x="14" y="3" rx="1"></rect>
+                    <rect width="7" height="9" x="14" y="12" rx="1"></rect>
+                    <rect width="7" height="5" x="3" y="16" rx="1"></rect>
+                  </svg>
+                  <span class="sidebar__label">Dashboard</span>
+                </a>
+              </li>
+              <li>
+                <a
+                  href="/manual"
+                  class="sidebar__link"
+                  title="Field Manual"
+                  <%- page === 'manual' ? 'aria-current="page"' : '' %>
+                >
+                  <svg class="sidebar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 7v14"></path>
+                    <path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"></path>
+                  </svg>
+                  <span class="sidebar__label">Field Manual</span>
+                </a>
+              </li>
+              <li>
+                <a
+                  href="/hints"
+                  class="sidebar__link"
+                  title="Mission Hints"
+                  <%- page === 'hints' ? 'aria-current="page"' : '' %>
+                >
+                  <svg class="sidebar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"></path>
+                    <path d="M9 18h6"></path>
+                    <path d="M10 22h4"></path>
+                  </svg>
+                  <span class="sidebar__label">Hints</span>
+                </a>
+              </li>
+            </ul>
+          </div>
+
+          <% if (questList.length > 0) { %>
+            <details class="sidebar__group" open>
+              <summary class="sidebar__group-summary">
+                <span>Missions · Story Mode</span>
+                <span class="tabular-nums"><%= completedCount %>/<%= questList.length %></span>
+              </summary>
+              <ul class="sidebar__menu">
+                <% questList.forEach((item) => {
+                  const done = questProgress && questProgress.byQuest && questProgress.byQuest[item.num] && questProgress.byQuest[item.num].status === 'completed';
+                  const unlocked = item.num <= currentQuestNum;
+                  const active = currentViewingQuest === item.num;
+                  const code = String(item.num).padStart(2, '0');
+                %>
+                  <li>
+                    <% if (unlocked) { %>
+                      <a
+                        href="/quest/<%= item.num %>"
+                        class="sidebar__link <%= done ? 'sidebar__link--done' : '' %>"
+                        title="Task <%= code %> · <%= item.title %>"
+                        <%- active ? 'aria-current="page"' : '' %>
+                      >
+                        <span class="sidebar__quest-num"><%= code %></span>
+                        <span class="sidebar__label"><%= item.title %></span>
+                        <% if (active) { %>
+                          <span class="sidebar__status-tag">Live</span>
+                        <% } else if (done) { %>
+                          <span class="sidebar__status-tag">Done</span>
+                        <% } %>
+                      </a>
+                    <% } else { %>
+                      <span
+                        class="sidebar__link sidebar__link--locked"
+                        aria-disabled="true"
+                        title="Task <%= code %> · <%= item.title %> (Complete Task <%= currentQuestNum %> to unlock)"
+                      >
+                        <span class="sidebar__quest-num"><%= code %></span>
+                        <span class="sidebar__label"><%= item.title %></span>
+                        <svg class="sidebar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width: 13px; height: 13px;">
+                          <rect width="18" height="11" x="3" y="11" rx="2" ry="2"></rect>
+                          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                        </svg>
+                      </span>
+                    <% } %>
+                  </li>
+                <% }); %>
+              </ul>
+            </details>
+          <% } %>
+
+          <div class="sidebar__group">
+            <span class="sidebar__group-label">Tools</span>
+            <ul class="sidebar__menu">
+              <li>
+                <button
+                  type="button"
+                  class="sidebar__link"
+                  data-open-dialog="tronbot-dialog"
+                  title="Open TronBot assistant"
+                >
+                  <svg class="sidebar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 8V4H8"></path>
+                    <rect width="16" height="12" x="4" y="8" rx="2"></rect>
+                    <path d="M2 14h2"></path>
+                    <path d="M20 14h2"></path>
+                    <path d="M15 13v2"></path>
+                    <path d="M9 13v2"></path>
+                  </svg>
+                  <span class="sidebar__label">TronBot</span>
+                  <span class="kbd-chip kbd-chip--inline">AI</span>
+                </button>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  class="sidebar__link"
+                  data-sfx-toggle
+                  aria-pressed="false"
+                  title="Toggle UI audio feedback"
+                >
+                  <svg class="sidebar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"></path>
+                    <path d="M16 9a5 5 0 0 1 0 6"></path>
+                    <path d="M19.364 18.364a9 9 0 0 0 0-12.728"></path>
+                  </svg>
+                  <span class="sidebar__label" data-sfx-label>Audio On</span>
+                </button>
+              </li>
+            </ul>
+          </div>
+        </nav>
+
+        <div class="sidebar__footer">
+          <div class="sidebar__user-row" title="<%= cadetName %> · Level <%= Math.min(currentQuestNum, 8) %> · <%= totalScore %> pts">
+            <img src="/img/avatar.png" alt="" class="sidebar__avatar" width="28" height="28">
+            <div class="sidebar__user-info">
+              <span class="sidebar__user-name"><%= cadetName %></span>
+              <span class="sidebar__user-meta">Lv <%= Math.min(currentQuestNum, 8) %> · <%= totalScore %> pts</span>
+            </div>
+          </div>
+          <a href="/logout" class="sidebar__link" title="Log out">
+            <svg class="sidebar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+              <polyline points="16 17 21 12 16 7"></polyline>
+              <line x1="21" x2="9" y1="12" y2="12"></line>
+            </svg>
+            <span class="sidebar__label">Log out</span>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <button
+      type="button"
+      class="sidebar__rail"
+      data-sidebar-toggle
+      aria-label="Toggle sidebar"
+      title="Toggle Sidebar (Ctrl+B)"
+    ></button>
+  </aside>
+
+  <div id="app-inset" class="app-inset">
+    <header class="inset-header">
+      <div class="inset-header__left">
+        <button
+          type="button"
+          id="sidebar-trigger"
+          class="sidebar-trigger"
+          data-sidebar-toggle
+          aria-controls="app-sidebar"
+          aria-expanded="true"
+          aria-label="Toggle sidebar"
+          title="Toggle Sidebar (Ctrl+B)"
+        >
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect width="18" height="18" x="3" y="3" rx="2"></rect>
+            <path d="M9 3v18"></path>
+          </svg>
+        </button>
+        <span class="inset-header__sep" aria-hidden="true"></span>
+        <nav aria-label="Breadcrumb" class="breadcrumb">
+          <a href="/dashboard" class="breadcrumb__root">Tron Cyber Lab</a>
+          <span class="breadcrumb__sep" aria-hidden="true">/</span>
+          <span class="breadcrumb__current"><%= breadcrumbLabel %></span>
+        </nav>
+      </div>
+
+      <div class="inset-header__right">
+        <span class="kbd-hint" aria-hidden="true">
+          <span>Sidebar</span>
+          <kbd class="kbd-chip">Ctrl+B</kbd>
+        </span>
+      </div>
+    </header>
+<% } %>
