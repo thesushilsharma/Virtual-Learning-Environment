@@ -213,8 +213,18 @@
         </nav>
 
         <div class="sidebar__footer">
+          <% const sidebarAvatarUrl = `/api/avatar/${encodeURIComponent(cadetName)}`; %>
           <div class="sidebar__user-row" title="<%= cadetName %> · Level <%= Math.min(currentQuestNum, 8) %> · <%= totalScore %> pts">
-            <img src="/img/avatar.png" alt="" class="sidebar__avatar" width="28" height="28">
+            <img
+              src="<%= sidebarAvatarUrl %>"
+              data-cadet-avatar
+              data-default-src="<%= sidebarAvatarUrl %>"
+              data-fallback-src="/img/avatar.png"
+              alt=""
+              class="sidebar__avatar"
+              width="28"
+              height="28"
+            >
             <div class="sidebar__user-info">
               <span class="sidebar__user-name"><%= cadetName %></span>
               <span class="sidebar__user-meta">Lv <%= Math.min(currentQuestNum, 8) %> · <%= totalScore %> pts</span>

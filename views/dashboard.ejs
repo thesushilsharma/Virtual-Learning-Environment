@@ -13,17 +13,24 @@
   <main id="main-content" tabindex="-1" class="page-main container stack-lg">
     <!-- Telemetry Header Strip -->
     <div class="telemetry-strip" aria-label="Cadet telemetry">
+      <%
+        const cadetHandle = locals.user ? user : 'Cadet';
+        const defaultAvatarUrl = `/api/avatar/${encodeURIComponent(cadetHandle)}`;
+      %>
       <div class="avatar-chip">
         <img
           id="display-image"
-          src="/img/avatar.png"
+          src="<%= defaultAvatarUrl %>"
+          data-cadet-avatar
+          data-default-src="<%= defaultAvatarUrl %>"
+          data-fallback-src="/img/avatar.png"
           alt="Cadet avatar"
           class="avatar-chip__img"
           width="44"
           height="44"
         >
         <div class="stack-sm" style="gap: 0.1rem;">
-          <span class="text-sm" style="font-weight: 600;"><%= locals.user ? user : "Cadet" %></span>
+          <span class="text-sm" style="font-weight: 600;"><%= cadetHandle %></span>
           <span class="text-sm text-muted">Active Session</span>
         </div>
       </div>
@@ -47,6 +54,7 @@
           Update Avatar
           <input id="upload" type="file" accept="image/*" class="visually-hidden">
         </label>
+        <button type="button" id="btn-reset-avatar" class="btn btn--ghost btn--sm" hidden>Use DiceBear</button>
         <button type="button" class="btn btn--outline btn--sm" data-open-dialog="about-dialog">About Tron</button>
       </div>
     </div>
@@ -199,11 +207,32 @@
       const startBtn = document.getElementById('btn-start-beginning');
       const uploadInput = document.getElementById('upload');
       const avatarImg = document.getElementById('display-image');
+      const resetAvatarBtn = document.getElementById('btn-reset-avatar');
 
       const currentTask = parseInt(resumeBtn?.dataset.currentQuest || '1', 10) || 1;
 
+      const syncAllAvatars = (src) => {
+        document.querySelectorAll('img[data-cadet-avatar]').forEach((img) => {
+          img.src = src || img.getAttribute('data-default-src') || '/img/avatar.png';
+        });
+        if (resetAvatarBtn) resetAvatarBtn.hidden = !src;
+      };
+
       const savedAvatar = localStorage.getItem('tron_avatar_dataurl');
-      if (savedAvatar && avatarImg) avatarImg.src = savedAvatar;
+      if (savedAvatar) syncAllAvatars(savedAvatar);
+
+      if (resetAvatarBtn) {
+        resetAvatarBtn.addEventListener('click', () => {
+          localStorage.removeItem('tron_avatar_dataurl');
+          syncAllAvatars(null);
+          window.tronUI?.playTone('click');
+          window.tronUI?.toast?.({
+            title: 'Restored DiceBear avatar',
+            description: 'Using your deterministic cadet identity avatar.',
+            variant: 'info',
+          });
+        });
+      }
 
       if (startBtn) {
         startBtn.addEventListener('click', async () => {
@@ -241,7 +270,7 @@
           reader.onload = (e) => {
             const url = String(e.target?.result || '');
             if (url) {
-              avatarImg.src = url;
+              syncAllAvatars(url);
               try {
                 localStorage.setItem('tron_avatar_dataurl', url);
                 window.tronUI?.toast?.({

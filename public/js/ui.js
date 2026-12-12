@@ -954,6 +954,30 @@
     });
   }
 
+  // --- 11. DiceBear Avatar Hydration & Fallback ---
+  function initAvatars() {
+    let saved = '';
+    try {
+      saved = localStorage.getItem('tron_avatar_dataurl') || '';
+    } catch (_) {}
+
+    document.querySelectorAll('img[data-fallback-src]').forEach((img) => {
+      img.addEventListener('error', () => {
+        const fallback = img.getAttribute('data-fallback-src');
+        if (fallback && img.src !== new URL(fallback, window.location.origin).href) {
+          img.removeAttribute('data-fallback-src');
+          img.src = fallback;
+        }
+      });
+    });
+
+    if (saved) {
+      document.querySelectorAll('img[data-cadet-avatar]').forEach((img) => {
+        img.src = saved;
+      });
+    }
+  }
+
   window.tronUI = {
     oklchToHex,
     readTokenHex,
@@ -971,5 +995,6 @@
     initSidebar();
     initScrollFades();
     initHintBook();
+    initAvatars();
   });
 })();
