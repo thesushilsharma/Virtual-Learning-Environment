@@ -1,5 +1,16 @@
+import net from 'node:net';
 import pg from 'pg';
 import { env } from '../config/env.js';
+
+// Node.js 20+ Happy Eyeballs defaults to a 250ms per-address timeout, which
+// prematurely aborts TCP connections when RTT to Neon (ap-southeast-2) exceeds 250ms.
+if (
+  typeof net.getDefaultAutoSelectFamilyAttemptTimeout === 'function' &&
+  typeof net.setDefaultAutoSelectFamilyAttemptTimeout === 'function' &&
+  net.getDefaultAutoSelectFamilyAttemptTimeout() < 5000
+) {
+  net.setDefaultAutoSelectFamilyAttemptTimeout(5000);
+}
 
 const { Pool } = pg;
 
@@ -20,6 +31,7 @@ export function getPool(): pg.Pool {
       ssl: isLocal ? false : { rejectUnauthorized: false },
       max: 10,
       idleTimeoutMillis: 30_000,
+      connectionTimeoutMillis: 15_000,
     });
   }
   return poolInstance;
