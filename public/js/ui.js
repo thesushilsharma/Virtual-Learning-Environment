@@ -821,6 +821,137 @@
     return { dismiss: () => removeToast(false) };
   }
 
+  // --- 10. Hint Book View & Display Mode Tabs ---
+  function initHintBook() {
+    const tablist = document.querySelector('[data-hints-tablist]');
+    const bookPanel = document.getElementById('hints-panel-book');
+    const listPanel = document.getElementById('hints-panel-list');
+    const bookRoot = document.querySelector('[data-hint-book]');
+    if (!tablist || !bookPanel || !listPanel || !bookRoot) return;
+
+    const VIEW_KEY = 'tron_hints_view';
+    const tabs = Array.from(tablist.querySelectorAll('[role="tab"]'));
+
+    const setView = (mode, moveFocus = false) => {
+      const isBook = mode !== 'list';
+      bookPanel.hidden = !isBook;
+      listPanel.hidden = isBook;
+      tabs.forEach((tab) => {
+        const active = (tab.getAttribute('data-hints-view-tab') === 'book') === isBook;
+        tab.setAttribute('aria-selected', active ? 'true' : 'false');
+        tab.setAttribute('tabindex', active ? '0' : '-1');
+        if (active && moveFocus) tab.focus();
+      });
+      try {
+        localStorage.setItem(VIEW_KEY, isBook ? 'book' : 'list');
+      } catch (_) {}
+    };
+
+    const hasExplicitTask = new URLSearchParams(window.location.search).has('task')
+      || /\/Hints\/assets\/T\d+\.html/i.test(window.location.pathname);
+    try {
+      if (!hasExplicitTask && localStorage.getItem(VIEW_KEY) === 'list') {
+        setView('list', false);
+      }
+    } catch (_) {}
+
+    tabs.forEach((tab, idx) => {
+      tab.addEventListener('click', () => {
+        playTone('click');
+        setView(tab.getAttribute('data-hints-view-tab') || 'book', false);
+      });
+      tab.addEventListener('keydown', (event) => {
+        let nextIdx = -1;
+        if (event.key === 'ArrowRight') nextIdx = (idx + 1) % tabs.length;
+        else if (event.key === 'ArrowLeft') nextIdx = (idx - 1 + tabs.length) % tabs.length;
+        else if (event.key === 'Home') nextIdx = 0;
+        else if (event.key === 'End') nextIdx = tabs.length - 1;
+        if (nextIdx >= 0) {
+          event.preventDefault();
+          const nextTab = tabs[nextIdx];
+          setView(nextTab.getAttribute('data-hints-view-tab') || 'book', true);
+        }
+      });
+    });
+
+    const spreads = Array.from(bookRoot.querySelectorAll('[data-book-spread]'));
+    const chapterBtns = Array.from(bookRoot.querySelectorAll('[data-book-goto]'));
+    const prevBtn = bookRoot.querySelector('[data-book-prev]');
+    const nextBtn = bookRoot.querySelector('[data-book-next]');
+    if (!spreads.length) return;
+
+    const total = spreads.length;
+    let current = parseInt(bookRoot.getAttribute('data-initial-task') || '1', 10) || 1;
+    current = Math.max(1, Math.min(total, current));
+
+    const showPage = (targetNum, direction = 0) => {
+      const clamped = Math.max(1, Math.min(total, targetNum));
+      if (clamped === current && direction !== 0) return;
+      current = clamped;
+
+      spreads.forEach((spread) => {
+        const num = parseInt(spread.getAttribute('data-book-spread') || '0', 10);
+        const isCurrent = num === current;
+        spread.hidden = !isCurrent;
+        spread.classList.remove('is-turning-next', 'is-turning-prev');
+        if (isCurrent && direction !== 0) {
+          spread.classList.add(direction > 0 ? 'is-turning-next' : 'is-turning-prev');
+        }
+      });
+
+      chapterBtns.forEach((btn) => {
+        const num = parseInt(btn.getAttribute('data-book-goto') || '0', 10);
+        if (num === current) btn.setAttribute('aria-current', 'page');
+        else btn.removeAttribute('aria-current');
+      });
+
+      if (prevBtn) prevBtn.disabled = current <= 1;
+      if (nextBtn) nextBtn.disabled = current >= total;
+    };
+
+    showPage(current, 0);
+
+    prevBtn?.addEventListener('click', () => {
+      if (current > 1) {
+        playTone('click');
+        showPage(current - 1, -1);
+      }
+    });
+
+    nextBtn?.addEventListener('click', () => {
+      if (current < total) {
+        playTone('click');
+        showPage(current + 1, 1);
+      }
+    });
+
+    chapterBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const num = parseInt(btn.getAttribute('data-book-goto') || '1', 10);
+        if (num === current) return;
+        playTone('click');
+        showPage(num, num > current ? 1 : -1);
+      });
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (bookPanel.hidden || document.querySelector('dialog[open]')) return;
+      const target = event.target;
+      if (target?.closest?.('input, textarea, select, [role="tablist"], [contenteditable="true"]')) {
+        return;
+      }
+      if (event.key === 'ArrowLeft' && current > 1) {
+        event.preventDefault();
+        playTone('click');
+        showPage(current - 1, -1);
+      } else if (event.key === 'ArrowRight' && current < total) {
+        event.preventDefault();
+        playTone('click');
+        showPage(current + 1, 1);
+      }
+    });
+  }
+
   window.tronUI = {
     oklchToHex,
     readTokenHex,
@@ -837,5 +968,6 @@
     initSfxToggles();
     initSidebar();
     initScrollFades();
+    initHintBook();
   });
 })();

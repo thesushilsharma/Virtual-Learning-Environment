@@ -2,41 +2,201 @@
 <body>
   <%- include('partials/header', { activePage: 'hints', isAuthed: true, brandHref: '/dashboard' }) %>
 
+  <%
+    const currentQuestNum = typeof progress !== 'undefined' && progress && typeof progress.currentQuest === 'number'
+      ? progress.currentQuest
+      : 1;
+    const initialBookNum = selectedTask || Math.min(Math.max(currentQuestNum, 1), quests.length);
+  %>
+
   <main id="main-content" tabindex="-1" class="page-main container stack-lg">
     <section class="panel stack-md" aria-labelledby="hints-heading">
       <div class="panel__header">
         <div>
           <p class="eyebrow">Tactical Reference</p>
-          <h1 id="hints-heading" style="font-size: 1.75rem;">Mission Hint Sheets</h1>
+          <h1 id="hints-heading" style="font-size: 1.75rem;">Mission Hint Book</h1>
         </div>
         <div class="btn-group">
-          <a href="/dashboard" class="btn btn--outline btn--sm">Back to Dashboard</a>
-          <span class="badge tabular-nums">08 Tasks</span>
+          <div class="view-tabs" role="tablist" aria-label="Hints display mode" data-hints-tablist>
+            <button
+              type="button"
+              id="hints-tab-book"
+              class="view-tabs__tab"
+              role="tab"
+              aria-selected="true"
+              tabindex="0"
+              data-hints-view-tab="book"
+            >
+              Book View
+            </button>
+            <button
+              type="button"
+              id="hints-tab-list"
+              class="view-tabs__tab"
+              role="tab"
+              aria-selected="false"
+              tabindex="-1"
+              data-hints-view-tab="list"
+            >
+              List View
+            </button>
+          </div>
+          <span class="badge tabular-nums">08 Folios</span>
         </div>
       </div>
 
       <p class="lead">
-        Open any task's slide-over hint drawer for reference. In Story Mode, launch and progress through missions from your Dashboard.
+        Flip through each mission's two-page hint spread or switch to List View for slide-over drawers.
       </p>
 
-      <ol class="mission-list">
-        <% quests.forEach((q) => { %>
-          <li class="mission-row <%= selectedTask === q.num ? 'mission-row--active' : '' %>">
-            <span class="mission-row__index"><%= String(q.num).padStart(2, '0') %></span>
-            <div>
-              <span class="mission-row__title">Task <%= q.num %> · <%= q.title %></span>
-              <span class="mission-row__sub"><%= q.hint.category %></span>
+      <!-- Book View Panel (default) -->
+      <div id="hints-panel-book" role="tabpanel" aria-labelledby="hints-tab-book">
+        <div class="hint-book" data-hint-book data-initial-task="<%= initialBookNum %>">
+          <div class="hint-book__cover">
+            <% quests.forEach((q) => {
+              const code = String(q.num).padStart(2, '0');
+              const unlocked = q.num <= currentQuestNum;
+              const completed = typeof progress !== 'undefined' && progress?.byQuest?.[q.num]?.status === 'completed';
+            %>
+              <article
+                class="hint-book__spread"
+                data-book-spread="<%= q.num %>"
+                aria-label="Folio <%= code %>: <%= q.title %>"
+                <%- q.num === initialBookNum ? '' : 'hidden' %>
+              >
+                <div class="hint-book__page hint-book__page--left">
+                  <div class="hint-book__page-head">
+                    <div>
+                      <p class="eyebrow">Folio <%= code %> / <%= String(quests.length).padStart(2, '0') %> · <%= q.phase %></p>
+                      <h2 style="font-size: 1.3rem;">Task <%= q.num %> · <%= q.title %></h2>
+                    </div>
+                    <span class="badge badge--primary"><%= q.tool %></span>
+                  </div>
+
+                  <div class="hint-book__page-body">
+                    <h3 style="font-size: 0.95rem; color: var(--muted-foreground);">Steps to Complete</h3>
+                    <ol class="hint-steps">
+                      <% q.hint.steps.forEach((step, idx) => { %>
+                        <li class="hint-steps__item">
+                          <span class="hint-steps__num tabular-nums"><%= String(idx + 1).padStart(2, '0') %></span>
+                          <span><%= step %></span>
+                        </li>
+                      <% }); %>
+                    </ol>
+                  </div>
+
+                  <div class="hint-book__folio">
+                    <span>Page <%= q.num * 2 - 1 %></span>
+                    <span><%= q.hint.category %></span>
+                  </div>
+                </div>
+
+                <div class="hint-book__page hint-book__page--right">
+                  <div class="hint-book__page-head">
+                    <div>
+                      <p class="eyebrow">Field Intel &amp; Commands</p>
+                      <h3 style="font-size: 1.05rem;">Syntax &amp; Guidance</h3>
+                    </div>
+                    <% if (completed) { %>
+                      <span class="badge badge--success">Completed</span>
+                    <% } else if (unlocked) { %>
+                      <span class="badge badge--primary">Unlocked</span>
+                    <% } else { %>
+                      <span class="badge">Locked</span>
+                    <% } %>
+                  </div>
+
+                  <div class="hint-book__page-body">
+                    <% if (q.hint.command) { %>
+                      <div class="stack-sm">
+                        <div class="row-between">
+                          <span class="field__hint mono">Example command / query</span>
+                          <button
+                            type="button"
+                            class="btn btn--outline btn--sm"
+                            data-copy-text="<%= q.hint.command %>"
+                          >
+                            Copy
+                          </button>
+                        </div>
+                        <pre class="intel-block" role="region" aria-label="Task <%= q.num %> example command" tabindex="0"><code><%= q.hint.command %></code></pre>
+                      </div>
+                    <% } %>
+
+                    <div class="status-banner status-banner--info">
+                      <strong aria-hidden="true">[NOTE]</strong>
+                      <div>
+                        <p class="text-sm" style="font-weight: 600; color: var(--foreground);">Quick Note</p>
+                        <p class="text-sm text-muted"><%= q.hint.quickNote %></p>
+                      </div>
+                    </div>
+
+                    <div class="btn-group" style="margin-block-start: auto;">
+                      <% if (unlocked) { %>
+                        <a href="/quest/<%= q.num %>" class="btn btn--primary btn--sm">Open Task <%= code %></a>
+                      <% } else { %>
+                        <span class="badge" title="Complete Task <%= currentQuestNum %> first in Story Mode">
+                          Locked · Complete Task <%= String(currentQuestNum).padStart(2, '0') %> first
+                        </span>
+                      <% } %>
+                      <a href="/manual#<%= q.manualSectionId %>" class="btn btn--outline btn--sm">Manual Section</a>
+                    </div>
+                  </div>
+
+                  <div class="hint-book__folio">
+                    <span>Page <%= q.num * 2 %></span>
+                    <span>Tron Field Hints</span>
+                  </div>
+                </div>
+              </article>
+            <% }); %>
+          </div>
+
+          <nav class="hint-book__controls" aria-label="Book page navigation">
+            <button type="button" class="btn btn--outline btn--sm" data-book-prev>Previous Page</button>
+
+            <div class="hint-book__pages" role="group" aria-label="Jump to task folio">
+              <% quests.forEach((q) => {
+                const code = String(q.num).padStart(2, '0');
+              %>
+                <button
+                  type="button"
+                  class="hint-book__chapter-btn"
+                  data-book-goto="<%= q.num %>"
+                  title="Task <%= code %> · <%= q.title %>"
+                  <%- q.num === initialBookNum ? 'aria-current="page"' : '' %>
+                >
+                  <%= code %>
+                </button>
+              <% }); %>
             </div>
-            <button
-              type="button"
-              class="btn btn--primary btn--sm"
-              data-open-dialog="hint-drawer-<%= q.num %>"
-            >
-              View Hint
-            </button>
-          </li>
-        <% }); %>
-      </ol>
+
+            <button type="button" class="btn btn--outline btn--sm" data-book-next>Next Page</button>
+          </nav>
+        </div>
+      </div>
+
+      <!-- List + Slide-over Drawers Panel -->
+      <div id="hints-panel-list" role="tabpanel" aria-labelledby="hints-tab-list" hidden>
+        <ol class="mission-list">
+          <% quests.forEach((q) => { %>
+            <li class="mission-row <%= selectedTask === q.num ? 'mission-row--active' : '' %>">
+              <span class="mission-row__index"><%= String(q.num).padStart(2, '0') %></span>
+              <div>
+                <span class="mission-row__title">Task <%= q.num %> · <%= q.title %></span>
+                <span class="mission-row__sub"><%= q.hint.category %></span>
+              </div>
+              <button
+                type="button"
+                class="btn btn--primary btn--sm"
+                data-open-dialog="hint-drawer-<%= q.num %>"
+              >
+                View Hint
+              </button>
+            </li>
+          <% }); %>
+        </ol>
+      </div>
     </section>
   </main>
   <%- include('partials/shell-end') %>
@@ -47,7 +207,6 @@
       class="modal modal__drawer"
       aria-labelledby="hint-drawer-title-<%= q.num %>"
       data-close-on-backdrop
-      <%= '' %><%- selectedTask === q.num ? 'data-auto-open-dialog="true"' : '' %>
     >
       <div class="modal__inner">
         <div class="modal__header">
