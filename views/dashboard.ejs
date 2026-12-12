@@ -244,8 +244,17 @@
               avatarImg.src = url;
               try {
                 localStorage.setItem('tron_avatar_dataurl', url);
+                window.tronUI?.toast?.({
+                  title: 'Cadet avatar updated',
+                  description: 'Stored locally in your browser profile.',
+                  variant: 'success',
+                });
               } catch (_) {
-                // Ignore quota exceeded
+                window.tronUI?.toast?.({
+                  title: 'Avatar preview updated',
+                  description: 'Image is too large to persist in localStorage.',
+                  variant: 'warning',
+                });
               }
             }
           };

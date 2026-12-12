@@ -10,6 +10,18 @@
   initial-value: 0;
 }
 
+@property --fade-start {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --fade-end {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
 @layer reset {
   html, body, main, header, nav, section, article, aside, footer,
   div, form, fieldset, dialog, ul, ol, li, h1, h2, h3, h4, p, pre,
@@ -403,7 +415,10 @@
     flex-direction: column;
     background-color: var(--sidebar-bg);
     border-inline-end: 1px solid var(--sidebar-border);
+    width: 100%;
+    max-width: 100%;
     min-width: 0;
+    overflow: hidden;
   }
 
   .sidebar__header {
@@ -412,7 +427,7 @@
     justify-content: space-between;
     gap: 0.5rem;
     min-block-size: var(--inset-header-height);
-    padding: 0.5rem 0.75rem;
+    padding: 0.45rem 0.65rem;
     border-block-end: 1px solid var(--sidebar-border);
     flex-shrink: 0;
   }
@@ -468,24 +483,26 @@
 
   .sidebar__content {
     flex: 1 1 auto;
-    overflow-y: auto;
-    padding: 0.75rem 0.65rem;
+    min-width: 0;
+    max-width: 100%;
+    padding: 0.65rem 0.55rem;
     display: flex;
     flex-direction: column;
-    gap: 1.1rem;
-    scrollbar-width: thin;
+    gap: 0.85rem;
   }
 
   .sidebar__group {
     display: flex;
     flex-direction: column;
-    gap: 0.25rem;
+    gap: 0.2rem;
+    min-width: 0;
+    max-width: 100%;
   }
 
   .sidebar__group-label {
-    padding: 0.25rem 0.55rem;
+    padding: 0.2rem 0.5rem;
     font-family: var(--font-mono);
-    font-size: 0.68rem;
+    font-size: 0.67rem;
     font-weight: 600;
     letter-spacing: 0.09em;
     text-transform: uppercase;
@@ -497,12 +514,12 @@
     align-items: center;
     justify-content: space-between;
     gap: 0.5rem;
-    padding: 0.25rem 0.55rem;
+    padding: 0.2rem 0.5rem;
     border-radius: var(--radius-sm);
     cursor: pointer;
     list-style: none;
     font-family: var(--font-mono);
-    font-size: 0.68rem;
+    font-size: 0.67rem;
     font-weight: 600;
     letter-spacing: 0.09em;
     text-transform: uppercase;
@@ -520,25 +537,35 @@
   .sidebar__menu {
     display: flex;
     flex-direction: column;
-    gap: 0.15rem;
+    gap: 0.12rem;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .sidebar__menu > li {
+    min-width: 0;
+    max-width: 100%;
   }
 
   .sidebar__link {
     display: flex;
     align-items: center;
-    gap: 0.65rem;
+    gap: 0.55rem;
     width: 100%;
-    min-block-size: 36px;
-    padding: 0.38rem 0.6rem;
+    max-width: 100%;
+    min-width: 0;
+    min-block-size: 32px;
+    padding: 0.3rem 0.5rem;
     border-radius: var(--radius-sm);
     border: 1px solid transparent;
     background: transparent;
     color: var(--sidebar-muted);
     font-family: inherit;
-    font-size: 0.875rem;
+    font-size: 0.84rem;
     font-weight: 500;
     text-align: start;
     text-decoration: none;
+    overflow: hidden;
     cursor: pointer;
     transition:
       color var(--duration-fast) var(--ease-out),
@@ -779,6 +806,8 @@
       position: sticky;
       inset-block-start: 0;
       height: 100dvh;
+      min-width: 0;
+      overflow: hidden;
       z-index: 35;
       display: block;
     }
@@ -786,6 +815,8 @@
     .sidebar-scroller,
     .sidebar__panel {
       height: 100%;
+      width: 100%;
+      overflow: hidden;
     }
 
     .sidebar__close-btn {
@@ -796,8 +827,8 @@
       display: block;
       position: absolute;
       inset-block: 0;
-      inset-inline-end: -4px;
-      width: 8px;
+      inset-inline-end: 0;
+      width: 6px;
       padding: 0;
       border: 0;
       background: transparent;
@@ -1619,6 +1650,196 @@
       50% {
         box-shadow: 0 0 0 6px oklch(0.79 0.142 198 / 0);
       }
+    }
+  }
+
+  /* Shadcn-aligned ScrollArea + ScrollFade */
+  .scroll-area {
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: oklch(0.36 0.016 252 / 0.65) transparent;
+  }
+
+  .scroll-area::-webkit-scrollbar {
+    width: 6px;
+    height: 0;
+  }
+
+  .scroll-area::-webkit-scrollbar-button {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+
+  .scroll-area::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .scroll-area::-webkit-scrollbar-thumb {
+    background-color: oklch(0.36 0.016 252 / 0.55);
+    border-radius: 9999px;
+  }
+
+  .scroll-area:hover::-webkit-scrollbar-thumb {
+    background-color: oklch(0.48 0.02 252 / 0.85);
+  }
+
+  .scroll-fade {
+    --fade-size: 1.5rem;
+    scroll-padding-block: var(--fade-size);
+    mask:
+      linear-gradient(black, black) no-clip subtract,
+      linear-gradient(to bottom, black, transparent) 0 0 / 100% var(--fade-start) no-repeat no-clip,
+      linear-gradient(to bottom, transparent, black) 0 100% / 100% var(--fade-end) no-repeat no-clip;
+    transition: --fade-start var(--duration-fast) var(--ease-out), --fade-end var(--duration-fast) var(--ease-out);
+  }
+
+  @supports (animation-timeline: scroll()) {
+    .scroll-fade {
+      animation: scroll-fade-start linear both, scroll-fade-end linear both;
+      animation-timeline: scroll(self block);
+      animation-range: 0 var(--fade-size), calc(100% - var(--fade-size)) 100%;
+    }
+
+    @keyframes scroll-fade-start {
+      to {
+        --fade-start: var(--fade-size);
+      }
+    }
+
+    @keyframes scroll-fade-end {
+      from {
+        --fade-end: var(--fade-size);
+      }
+    }
+  }
+
+  .scroll-fade.more-start {
+    --fade-start: var(--fade-size);
+  }
+
+  .scroll-fade.more-end {
+    --fade-end: var(--fade-size);
+  }
+
+  /* Shadcn Sonner-style Non-blocking Toast Region */
+  .toaster {
+    position: fixed;
+    inset-block-start: auto;
+    inset-inline-start: auto;
+    inset-block-end: 1rem;
+    inset-inline-end: 1rem;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--foreground);
+    overflow: visible;
+    width: min(360px, calc(100vw - 2rem));
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 0.55rem;
+    pointer-events: none;
+  }
+
+  .toaster:not(:popover-open):not(.is-toaster-open) {
+    display: none;
+  }
+
+  .toast {
+    pointer-events: auto;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.75rem 0.9rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-control);
+    border-inline-start: 3px solid var(--primary);
+    background-color: var(--bg-elevated);
+    box-shadow: 0 12px 32px oklch(0.05 0.01 252 / 0.65);
+    font-size: 0.86rem;
+    color: var(--foreground);
+    max-width: 100%;
+  }
+
+  .toast--success {
+    border-inline-start-color: var(--success);
+  }
+
+  .toast--warning {
+    border-inline-start-color: var(--warning);
+  }
+
+  .toast--danger {
+    border-inline-start-color: var(--danger);
+  }
+
+  .toast__body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    min-width: 0;
+  }
+
+  .toast__title {
+    font-weight: 600;
+    color: var(--foreground);
+    line-height: 1.3;
+  }
+
+  .toast__desc {
+    font-size: 0.8rem;
+    color: var(--muted-foreground);
+    line-height: 1.35;
+    word-break: break-word;
+  }
+
+  .toast__close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 28px;
+    min-height: 28px;
+    padding: 0.15rem 0.4rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--muted-foreground);
+    font-size: 0.75rem;
+    font-family: var(--font-mono);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .toast__close:hover {
+    color: var(--foreground);
+    background-color: var(--bg-subtle);
+    border-color: var(--border);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .toast {
+      opacity: 1;
+      transform: translateY(0);
+      transition:
+        opacity var(--duration-fast) var(--ease-out),
+        transform var(--duration-base) var(--ease-out);
+      transition-behavior: allow-discrete;
+    }
+
+    @starting-style {
+      .toast {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+    }
+
+    .toast.is-leaving {
+      opacity: 0;
+      transform: translateY(6px);
     }
   }
 }

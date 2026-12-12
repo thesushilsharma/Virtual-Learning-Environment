@@ -178,6 +178,11 @@
         if (typeof window.pauseTimer === 'function') window.pauseTimer();
         window.tronUI?.playTone('success');
         showFeedback('success', data.message || 'Accepted. Advancing...');
+        window.tronUI?.toast?.({
+          title: `Task ${String(questNum).padStart(2, '0')} cleared`,
+          description: data.message || 'Progress saved.',
+          variant: 'success',
+        });
 
         setTimeout(() => {
           window.location.assign(data.nextUrl || nextUrl);
@@ -207,6 +212,11 @@
           return;
         }
         showFeedback('warning', 'Complete and submit this quest first to unlock the next story stage.');
+        window.tronUI?.toast?.({
+          title: 'Story Mode locked',
+          description: 'Submit the current task to unlock the next stage.',
+          variant: 'warning',
+        });
         focusPrimaryInput();
       });
     }

@@ -280,6 +280,12 @@
           const original = btn.textContent;
           btn.textContent = 'Copied';
           playTone('click');
+          showToast({
+            title: 'Copied to clipboard',
+            description: text.length > 60 ? `${text.slice(0, 60)}…` : text,
+            variant: 'success',
+            duration: 2600,
+          });
           setTimeout(() => {
             btn.textContent = original;
           }, 1400);
@@ -416,6 +422,11 @@
         const next = !isMuted();
         setMuted(next);
         if (!next) playTone('click');
+        showToast({
+          title: next ? 'Audio feedback muted' : 'Audio feedback enabled',
+          variant: 'info',
+          duration: 2400,
+        });
       });
     });
   }
@@ -610,11 +621,212 @@
     });
   }
 
+  // --- 8. ScrollFade Fallback (for browsers without scroll-driven animations) ---
+  function initScrollFades() {
+    if (CSS.supports('animation-timeline: scroll()')) return;
+    document.querySelectorAll('.scroll-fade').forEach((scroller) => {
+      const start = document.createElement('div');
+      const end = document.createElement('div');
+      for (const sentinel of [start, end]) {
+        sentinel.setAttribute('aria-hidden', 'true');
+        sentinel.style.cssText = 'min-inline-size: 1px; min-block-size: 1px; pointer-events: none; flex-shrink: 0;';
+      }
+      start.style.marginBlockEnd = '-1px';
+      end.style.marginBlockStart = '-1px';
+      scroller.prepend(start);
+      scroller.append(end);
+
+      const observer = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (entry.target === start) {
+              scroller.classList.toggle('more-start', !entry.isIntersecting);
+            } else if (entry.target === end) {
+              scroller.classList.toggle('more-end', !entry.isIntersecting);
+            }
+          }
+        },
+        { root: scroller, threshold: 0.99 },
+      );
+      observer.observe(start);
+      observer.observe(end);
+    });
+  }
+
+  // --- 9. Shadcn Sonner-style Non-blocking Toast Region ---
+  let toasterEl = null;
+  let toastLiveEl = null;
+  const supportsPopover = Object.hasOwn(HTMLElement.prototype, 'popover');
+
+  function ensureToaster() {
+    if (!toasterEl) {
+      toasterEl = document.createElement('div');
+      toasterEl.id = 'tron-toaster';
+      toasterEl.className = 'toaster';
+      toasterEl.setAttribute('role', 'region');
+      toasterEl.setAttribute('aria-label', 'Notifications');
+      if (supportsPopover) {
+        toasterEl.setAttribute('popover', 'manual');
+      }
+      document.body.append(toasterEl);
+    }
+    if (!toastLiveEl) {
+      const label = document.createElement('p');
+      label.className = 'visually-hidden';
+      label.textContent = 'Screen reader notifications';
+      toastLiveEl = document.createElement('div');
+      toastLiveEl.id = 'tron-toast-live';
+      toastLiveEl.className = 'visually-hidden';
+      toastLiveEl.setAttribute('aria-live', 'polite');
+      document.body.append(label, toastLiveEl);
+    }
+  }
+
+  function syncToasterVisibility() {
+    if (!toasterEl) return;
+    const hasToasts = toasterEl.childElementCount > 0;
+    if (supportsPopover) {
+      const isOpen = toasterEl.matches(':popover-open');
+      if (hasToasts && !isOpen) {
+        try {
+          toasterEl.showPopover();
+        } catch (_) {}
+      } else if (!hasToasts && isOpen) {
+        try {
+          toasterEl.hidePopover();
+        } catch (_) {}
+      }
+    } else {
+      toasterEl.classList.toggle('is-toaster-open', hasToasts);
+    }
+  }
+
+  function announceToast(spoken) {
+    if (!spoken) return;
+    if (typeof document.ariaNotify === 'function') {
+      try {
+        document.ariaNotify(spoken);
+        return;
+      } catch (_) {}
+    }
+    if (toastLiveEl) {
+      toastLiveEl.textContent = '';
+      requestAnimationFrame(() => {
+        if (toastLiveEl) toastLiveEl.textContent = spoken;
+      });
+    }
+  }
+
+  function showToast(arg, opts = {}) {
+    // Suppress background toasts while a modal dialog is open
+    if (document.querySelector('dialog[open]')) return null;
+
+    const config = typeof arg === 'string' ? { title: arg, ...opts } : { ...(arg || {}), ...opts };
+    const title = String(config.title || '').trim();
+    const description = config.description ? String(config.description).trim() : '';
+    const variant = config.variant || 'info';
+    const duration = typeof config.duration === 'number' ? config.duration : 4200;
+    if (!title) return null;
+
+    ensureToaster();
+    const triggerEl = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+
+    while (toasterEl.childElementCount >= 4) {
+      toasterEl.firstElementChild?.remove();
+    }
+
+    const toast = document.createElement('div');
+    toast.className = `toast toast--${variant}`;
+
+    const body = document.createElement('div');
+    body.className = 'toast__body';
+    const titleEl = document.createElement('span');
+    titleEl.className = 'toast__title';
+    titleEl.textContent = title;
+    body.append(titleEl);
+
+    if (description) {
+      const descEl = document.createElement('span');
+      descEl.className = 'toast__desc';
+      descEl.textContent = description;
+      body.append(descEl);
+    }
+
+    const closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
+    closeBtn.className = 'toast__close';
+    closeBtn.setAttribute('aria-label', 'Dismiss notification');
+    closeBtn.textContent = '×';
+
+    toast.append(body, closeBtn);
+    toasterEl.append(toast);
+    syncToasterVisibility();
+
+    announceToast(description ? `${title}. ${description}` : title);
+
+    let timer = null;
+    let remaining = duration;
+    let startedAt = Date.now();
+    let dismissed = false;
+
+    const removeToast = (manualFocusReturn) => {
+      if (dismissed) return;
+      dismissed = true;
+      clearTimeout(timer);
+      const wasFocused = toast.contains(document.activeElement);
+      const nextSibling = toast.nextElementSibling || toast.previousElementSibling;
+      toast.classList.add('is-leaving');
+      const finalize = () => {
+        toast.remove();
+        syncToasterVisibility();
+        if (manualFocusReturn && wasFocused) {
+          const nextBtn = nextSibling?.querySelector?.('.toast__close');
+          if (nextBtn instanceof HTMLElement) nextBtn.focus();
+          else if (triggerEl && document.contains(triggerEl)) triggerEl.focus();
+        }
+      };
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        finalize();
+      } else {
+        setTimeout(finalize, 160);
+      }
+    };
+
+    const scheduleAutoClose = () => {
+      if (remaining <= 0) return;
+      clearTimeout(timer);
+      startedAt = Date.now();
+      timer = setTimeout(() => {
+        if (toast.matches(':hover') || toast.contains(document.activeElement)) {
+          remaining = 1200;
+          scheduleAutoClose();
+          return;
+        }
+        removeToast(false);
+      }, remaining);
+    };
+
+    const pauseAutoClose = () => {
+      clearTimeout(timer);
+      remaining = Math.max(800, remaining - (Date.now() - startedAt));
+    };
+
+    toast.addEventListener('pointerenter', pauseAutoClose);
+    toast.addEventListener('pointerleave', scheduleAutoClose);
+    toast.addEventListener('focusin', pauseAutoClose);
+    toast.addEventListener('focusout', scheduleAutoClose);
+    closeBtn.addEventListener('click', () => removeToast(true));
+
+    scheduleAutoClose();
+    return { dismiss: () => removeToast(false) };
+  }
+
   window.tronUI = {
     oklchToHex,
     readTokenHex,
     playTone,
     getTronBotReply,
+    toast: showToast,
   };
 
   document.addEventListener('DOMContentLoaded', () => {
@@ -624,5 +836,6 @@
     initTronBotPanel();
     initSfxToggles();
     initSidebar();
+    initScrollFades();
   });
 })();
