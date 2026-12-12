@@ -24,16 +24,22 @@ export function createQuestsRouter(): Router {
 
   router.get(['/hints', '/Hints', '/Hints/index.html'], requireAuth, async (req, res) => {
     const rawTask = Number(req.query.task);
-    const selectedTask = Number.isInteger(rawTask) && rawTask >= 1 && rawTask <= 8 ? rawTask : null;
+    const requestedTask = Number.isInteger(rawTask) && rawTask >= 1 && rawTask <= 8 ? rawTask : null;
     const progress = await getUserProgress(req.session.userId!);
-    res.render('hints', { quests: QUESTS, selectedTask, progress });
+    const maxUnlocked = Math.min(Math.max(progress.currentQuest, 1), QUESTS.length);
+    const lockedTask = requestedTask && requestedTask > maxUnlocked ? requestedTask : null;
+    const selectedTask = requestedTask ? Math.min(requestedTask, maxUnlocked) : null;
+    res.render('hints', { quests: QUESTS, selectedTask, lockedTask, progress });
   });
 
   router.get('/Hints/assets/T:id.html', requireAuth, async (req, res) => {
     const taskNum = Number(req.params.id);
-    const selectedTask = Number.isInteger(taskNum) && taskNum >= 1 && taskNum <= 8 ? taskNum : null;
+    const requestedTask = Number.isInteger(taskNum) && taskNum >= 1 && taskNum <= 8 ? taskNum : null;
     const progress = await getUserProgress(req.session.userId!);
-    res.render('hints', { quests: QUESTS, selectedTask, progress });
+    const maxUnlocked = Math.min(Math.max(progress.currentQuest, 1), QUESTS.length);
+    const lockedTask = requestedTask && requestedTask > maxUnlocked ? requestedTask : null;
+    const selectedTask = requestedTask ? Math.min(requestedTask, maxUnlocked) : null;
+    res.render('hints', { quests: QUESTS, selectedTask, lockedTask, progress });
   });
 
   // Legacy route aliases so Godot Chapter exports (/quest, /quest4, /quest6, etc.) keep working seamlessly

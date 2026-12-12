@@ -6,7 +6,8 @@
     const currentQuestNum = typeof progress !== 'undefined' && progress && typeof progress.currentQuest === 'number'
       ? progress.currentQuest
       : 1;
-    const initialBookNum = selectedTask || Math.min(Math.max(currentQuestNum, 1), quests.length);
+    const maxUnlocked = Math.min(Math.max(currentQuestNum, 1), quests.length);
+    const initialBookNum = Math.min(selectedTask || maxUnlocked, maxUnlocked);
   %>
 
   <main id="main-content" tabindex="-1" class="page-main container stack-lg">
@@ -41,19 +42,26 @@
               List View
             </button>
           </div>
-          <span class="badge tabular-nums">08 Folios</span>
+          <span class="badge tabular-nums"><%= maxUnlocked %> / <%= quests.length %> Unlocked</span>
         </div>
       </div>
 
+      <% if (typeof lockedTask !== 'undefined' && lockedTask) { %>
+        <div class="status-banner status-banner--warning" role="status">
+          <strong>[LOCKED]</strong>
+          <span>Story Mode: Folio <%= String(lockedTask).padStart(2, '0') %> is locked until you complete Task <%= String(maxUnlocked).padStart(2, '0') %>.</span>
+        </div>
+      <% } %>
+
       <p class="lead">
-        Flip through each mission's two-page hint spread or switch to List View for slide-over drawers.
+        Flip through unlocked mission spreads or switch to List View for slide-over drawers. Future chapters unlock as you progress in Story Mode.
       </p>
 
       <!-- Book View Panel (default) -->
       <div id="hints-panel-book" role="tabpanel" aria-labelledby="hints-tab-book">
-        <div class="hint-book" data-hint-book data-initial-task="<%= initialBookNum %>">
+        <div class="hint-book" data-hint-book data-initial-task="<%= initialBookNum %>" data-max-unlocked="<%= maxUnlocked %>">
           <div class="hint-book__cover">
-            <% quests.forEach((q) => {
+            <% quests.filter((q) => q.num <= maxUnlocked).forEach((q) => {
               const code = String(q.num).padStart(2, '0');
               const unlocked = q.num <= currentQuestNum;
               const completed = typeof progress !== 'undefined' && progress?.byQuest?.[q.num]?.status === 'completed';
@@ -158,16 +166,33 @@
             <div class="hint-book__pages" role="group" aria-label="Jump to task folio">
               <% quests.forEach((q) => {
                 const code = String(q.num).padStart(2, '0');
+                const unlocked = q.num <= maxUnlocked;
               %>
-                <button
-                  type="button"
-                  class="hint-book__chapter-btn"
-                  data-book-goto="<%= q.num %>"
-                  title="Task <%= code %> · <%= q.title %>"
-                  <%- q.num === initialBookNum ? 'aria-current="page"' : '' %>
-                >
-                  <%= code %>
-                </button>
+                <% if (unlocked) { %>
+                  <button
+                    type="button"
+                    class="hint-book__chapter-btn"
+                    data-book-goto="<%= q.num %>"
+                    title="Task <%= code %> · <%= q.title %>"
+                    <%- q.num === initialBookNum ? 'aria-current="page"' : '' %>
+                  >
+                    <%= code %>
+                  </button>
+                <% } else { %>
+                  <button
+                    type="button"
+                    class="hint-book__chapter-btn hint-book__chapter-btn--locked"
+                    disabled
+                    title="Locked · Complete Task <%= String(maxUnlocked).padStart(2, '0') %> first"
+                    aria-label="Task <%= code %> locked"
+                  >
+                    <span><%= code %></span>
+                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect width="18" height="11" x="3" y="11" rx="2" ry="2"></rect>
+                      <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                    </svg>
+                  </button>
+                <% } %>
               <% }); %>
             </div>
 
@@ -179,20 +204,32 @@
       <!-- List + Slide-over Drawers Panel -->
       <div id="hints-panel-list" role="tabpanel" aria-labelledby="hints-tab-list" hidden>
         <ol class="mission-list">
-          <% quests.forEach((q) => { %>
+          <% quests.forEach((q) => {
+            const unlocked = q.num <= maxUnlocked;
+          %>
             <li class="mission-row <%= selectedTask === q.num ? 'mission-row--active' : '' %>">
               <span class="mission-row__index"><%= String(q.num).padStart(2, '0') %></span>
               <div>
                 <span class="mission-row__title">Task <%= q.num %> · <%= q.title %></span>
                 <span class="mission-row__sub"><%= q.hint.category %></span>
               </div>
-              <button
-                type="button"
-                class="btn btn--primary btn--sm"
-                data-open-dialog="hint-drawer-<%= q.num %>"
-              >
-                View Hint
-              </button>
+              <% if (unlocked) { %>
+                <button
+                  type="button"
+                  class="btn btn--primary btn--sm"
+                  data-open-dialog="hint-drawer-<%= q.num %>"
+                >
+                  View Hint
+                </button>
+              <% } else { %>
+                <span class="badge" title="Complete Task <%= String(maxUnlocked).padStart(2, '0') %> first">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect width="18" height="11" x="3" y="11" rx="2" ry="2"></rect>
+                    <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                  </svg>
+                  <span>Locked</span>
+                </span>
+              <% } %>
             </li>
           <% }); %>
         </ol>
@@ -201,7 +238,7 @@
   </main>
   <%- include('partials/shell-end') %>
 
-  <% quests.forEach((q) => { %>
+  <% quests.filter((q) => q.num <= maxUnlocked).forEach((q) => { %>
     <dialog
       id="hint-drawer-<%= q.num %>"
       class="modal modal__drawer"

@@ -881,11 +881,13 @@
     if (!spreads.length) return;
 
     const total = spreads.length;
+    const maxUnlockedRaw = parseInt(bookRoot.getAttribute('data-max-unlocked') || String(total), 10);
+    const maxUnlocked = Math.max(1, Math.min(total, Number.isNaN(maxUnlockedRaw) ? total : maxUnlockedRaw));
     let current = parseInt(bookRoot.getAttribute('data-initial-task') || '1', 10) || 1;
-    current = Math.max(1, Math.min(total, current));
+    current = Math.max(1, Math.min(maxUnlocked, current));
 
     const showPage = (targetNum, direction = 0) => {
-      const clamped = Math.max(1, Math.min(total, targetNum));
+      const clamped = Math.max(1, Math.min(maxUnlocked, targetNum));
       if (clamped === current && direction !== 0) return;
       current = clamped;
 
@@ -906,7 +908,7 @@
       });
 
       if (prevBtn) prevBtn.disabled = current <= 1;
-      if (nextBtn) nextBtn.disabled = current >= total;
+      if (nextBtn) nextBtn.disabled = current >= maxUnlocked;
     };
 
     showPage(current, 0);
@@ -919,7 +921,7 @@
     });
 
     nextBtn?.addEventListener('click', () => {
-      if (current < total) {
+      if (current < maxUnlocked) {
         playTone('click');
         showPage(current + 1, 1);
       }
@@ -928,7 +930,7 @@
     chapterBtns.forEach((btn) => {
       btn.addEventListener('click', () => {
         const num = parseInt(btn.getAttribute('data-book-goto') || '1', 10);
-        if (num === current) return;
+        if (num > maxUnlocked || num === current) return;
         playTone('click');
         showPage(num, num > current ? 1 : -1);
       });
@@ -944,7 +946,7 @@
         event.preventDefault();
         playTone('click');
         showPage(current - 1, -1);
-      } else if (event.key === 'ArrowRight' && current < total) {
+      } else if (event.key === 'ArrowRight' && current < maxUnlocked) {
         event.preventDefault();
         playTone('click');
         showPage(current + 1, 1);

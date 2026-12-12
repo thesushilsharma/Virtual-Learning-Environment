@@ -2016,6 +2016,10 @@
   }
 
   .hint-book__chapter-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem;
     min-width: 34px;
     min-height: 32px;
     padding: 0.2rem 0.45rem;
@@ -2034,9 +2038,17 @@
       background-color var(--duration-fast) var(--ease-out);
   }
 
-  .hint-book__chapter-btn:hover {
+  .hint-book__chapter-btn:hover:not(:disabled) {
     color: var(--foreground);
     border-color: var(--border-control);
+  }
+
+  .hint-book__chapter-btn--locked,
+  .hint-book__chapter-btn:disabled {
+    opacity: 0.52;
+    color: var(--subtle-foreground);
+    background-color: var(--bg);
+    cursor: not-allowed;
   }
 
   .hint-book__chapter-btn[aria-current="page"] {
